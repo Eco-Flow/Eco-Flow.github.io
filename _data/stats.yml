@@ -6,7 +6,7 @@ pageviews_all: 1020
 visits_all: 650
 pageviews_30d: 410
 visits_30d: 240
-pageviews_7d: 217
+pageviews_7d: 218
 visits_7d: 90
 countries_7d: 6
 countries_all: 37
@@ -21,11 +21,11 @@ top_pages:
   views: 11
 - path: /training/setup/
   views: 6
+- path: /about/
+  views: 5
 - path: /training/pipelines/
   views: 5
 - path: /training/commandline/
-  views: 4
-- path: /about/
   views: 4
 - path: /blog/
   views: 4
@@ -62,7 +62,7 @@ top_countries:
   views: 185
   visits: 65
 - name: US
-  views: 22
+  views: 23
   visits: 21
 - name: CO
   views: 1
