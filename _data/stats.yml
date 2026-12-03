@@ -2,17 +2,17 @@
 # DO NOT edit by hand - values are overwritten on the next nightly sync.
 updated: '2026-12-03'
 since: '2026-06-27'
-pageviews_all: 700
-visits_all: 400
-pageviews_30d: 450
+pageviews_all: 1030
+visits_all: 640
+pageviews_30d: 460
 visits_30d: 250
-pageviews_7d: 44
-visits_7d: 34
+pageviews_7d: 47
+visits_7d: 36
 countries_7d: 6
 countries_all: 38
 top_pages:
 - path: /
-  views: 5
+  views: 7
 - path: /training/nfcore-rnaseq/
   views: 4
 - path: /training/nfcore-ampliseq/
@@ -22,6 +22,8 @@ top_pages:
 - path: /pipelines/synteny/
   views: 2
 - path: /pipelines/excon/
+  views: 2
+- path: /pipelines/genomeqc/
   views: 2
 - path: /2026/05/27/leuven-evolutionary-genomics.html
   views: 2
@@ -40,8 +42,6 @@ top_pages:
 - path: /pipelines/comparete/
   views: 2
 - path: /partners/
-  views: 1
-- path: /pipelines/genomeqc/
   views: 1
 - path: /citations/
   views: 1
@@ -65,14 +65,14 @@ top_countries:
   views: 14
   visits: 11
 - name: GB
-  views: 5
-  visits: 3
+  views: 7
+  visits: 4
+- name: SG
+  views: 2
+  visits: 2
 - name: AT
   views: 1
   visits: 1
 - name: PH
-  views: 1
-  visits: 1
-- name: SG
   views: 1
   visits: 1
