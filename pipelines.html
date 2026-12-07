@@ -42,7 +42,8 @@ description: Open, tested and documented Nextflow pipelines for agri-ecology res
         {%- comment -%} A div, not an <a>: the GitHub and paper buttons are their own links, and links can't nest. The title link stretches over the whole card instead. {%- endcomment -%}
         <div class="card card--link pipeline-card">
           <div class="pipeline-card__top">
-            <a class="pipeline-card__name pipeline-card__link" href="{{ p.url | relative_url }}">{{ p.title }}</a>
+            <a class="pipeline-card__name pipeline-card__link" href="{{ p.url | relative_url }}">{{ p.title | replace: "/", "/<wbr>" }}</a>
+            {%- include team-avatars.html members=p.team -%}
           </div>
           {%- if p.summary -%}<p>{{ p.summary }}</p>{%- endif -%}
           {%- if meta -%}
@@ -82,10 +83,37 @@ description: Open, tested and documented Nextflow pipelines for agri-ecology res
       <a class="card pipeline-card" href="{{ proj.url }}" target="_blank" rel="noopener">
         <div class="pipeline-card__top">
           <span class="pipeline-card__name">{{ proj.name }} ↗</span>
+          {%- include team-avatars.html members=proj.team -%}
         </div>
         {%- if proj.org -%}<div class="pipeline-card__src">{{ proj.org }}</div>{%- endif -%}
         {%- if proj.summary -%}<p>{{ proj.summary }}</p>{%- endif -%}
         <span class="chip chip--external">External · we advise</span>
+      </a>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+{%- endif -%}
+
+{%- if site.data.contributed_pipelines and site.data.contributed_pipelines.size > 0 -%}
+<section class="section">
+  <div class="wrap">
+    <div class="section__head">
+      <span class="eyebrow">Community</span>
+      <h2>Pipelines we've contributed to</h2>
+      <p>Pipelines led by other teams where we've added code, often during <a href="https://nf-co.re/events">nf-core hackathons</a>. These are smaller contributions than the projects above.</p>
+    </div>
+    <div class="grid grid--3">
+      {%- for proj in site.data.contributed_pipelines -%}
+      <a class="card pipeline-card" href="{{ proj.url }}" target="_blank" rel="noopener">
+        <div class="pipeline-card__top">
+          <span class="pipeline-card__name">{{ proj.name | replace: "/", "/<wbr>" }} ↗</span>
+          {%- include team-avatars.html members=proj.team -%}
+        </div>
+        {%- if proj.org -%}<div class="pipeline-card__src">{{ proj.org }}</div>{%- endif -%}
+        {%- if proj.summary -%}<p>{{ proj.summary }}</p>{%- endif -%}
+        {%- if proj.contribution -%}<p class="pipeline-card__contrib"><strong>Our contribution:</strong> {{ proj.contribution }}</p>{%- endif -%}
+        <span class="chip chip--contrib">Contributor</span>
       </a>
       {%- endfor -%}
     </div>
