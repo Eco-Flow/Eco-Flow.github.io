@@ -804,8 +804,8 @@
   \ in the first column and the corresponding sample name in the second column:\n\n\
   ```\n    // Metadata with primer combinations\n    metadata                   =\
   \ path/to/metadata.csv\n```\n\nThe structure of the CSV should be as follows:\n\n\
-  ```\nid,tag_primer,sample\nfastq_id_1,<forward-primer-tag-id>_<forward-primer-tag-id>,sample1\n\
-  fastq_id_2,<forward-primer-tag-id>_<forward-primer-tag-id>,sample2\n...\n```\n\n\
+  ```\nid,tag_primer,sample\nfastq_id_1,<forward-primer-tag-id>_<reverse-primer-tag-id>,sample1\n\
+  fastq_id_2,<forward-primer-tag-id>_<reverse-primer-tag-id>,sample2\n...\n```\n\n\
   > [!NOTE]\n> If <forward-primer-tag-id> and/or <forward-primer-tag-id> in the metadata\
   \ samplesheet don't match the ids in the primer-tag FASTA files, demultiplexing\
   \ won't work. Make sure they have the exact same name.\n\nThe id of the metadata\
