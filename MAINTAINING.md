@@ -164,7 +164,7 @@ pipeline.
 
 If a repo's README isn't ready to show publicly yet (e.g. still full of `TODO nf-core:`
 boilerplate), set `sync_readme: false` in that pipeline's front matter and write a short
-hand-written body instead — see [`_pipelines/gwas.md`](_pipelines/gwas.md) for an example. The
+hand-written body instead. The
 stats badges (stars, release, updated) still come from the repo as normal; only the page body
 falls back to your Markdown.
 

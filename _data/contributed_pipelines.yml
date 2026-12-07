@@ -9,6 +9,19 @@
 #   summary       one or two lines on what the pipeline does
 #   contribution  what we added, and where (shown under "Our contribution")
 #   team          GitHub handles from _data/team.yml, biggest contributor first
+- name: nf-core/gwas
+  org: nf-core
+  url: https://nf-co.re/gwas
+  repo: nf-core/gwas
+  summary: >
+    Genome-wide association studies (GWAS) with plink. Still in development,
+    and now led by other nf-core contributors.
+  contribution: >
+    We restarted the dormant pipeline at the London nf-core hackathon (March
+    2025), developed it in Boston (May 2025), and brought it up to date with
+    the latest nf-core template and Nextflow syntax in London (March 2026)
+    before handing it on.
+  team: [FernandoDuarteF, chriswyatt1]
 - name: nf-core/seqinspector
   org: nf-core
   url: https://nf-co.re/seqinspector
