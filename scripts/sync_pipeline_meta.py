@@ -127,10 +127,20 @@ def rewrite_links(text, repo, branch):
 
 
 def strip_badge_header(text):
-    """Drop the nf-core-style logo <h1> block and any leading badge lines."""
+    """Drop the README's own title and the badge lines under it.
+
+    The site's pipeline page header already shows the name, GitHub link and
+    release, so the title would be a duplicate. Handles both the nf-core-style
+    logo <h1> block and a plain Markdown `# Title` line (Eco-Flow READMEs),
+    either of which is usually followed by badge lines.
+    """
     text = re.sub(r"^\s*<h1>.*?</h1>\s*", "", text, count=1, flags=re.DOTALL)
     lines = text.splitlines()
     i = 0
+    while i < len(lines) and lines[i].strip() == "":
+        i += 1
+    if i < len(lines) and re.match(r"^#\s", lines[i].strip()):  # "# Title", not "## Section"
+        i += 1
     while i < len(lines):
         stripped = lines[i].strip()
         if stripped == "" or BADGE_LINE_RE.match(stripped) or PLAIN_IMAGE_LINE_RE.match(stripped):

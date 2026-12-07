@@ -3,7 +3,7 @@ layout: pipeline
 title: "nf-core/gwas"
 repo: nf-core/gwas
 sync_readme: false
-nav_order: 7
+nav_order: 8
 status: Early development
 team: [FernandoDuarteF, chriswyatt1]
 summary: "Conduct genome-wide association studies (GWAS) with plink."

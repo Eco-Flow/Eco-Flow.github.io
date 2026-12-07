@@ -181,8 +181,9 @@ Both files are **auto-generated** — don't edit them by hand. They're refreshed
 [`sync-pipeline-meta`](.github/workflows/sync-pipeline-meta.yml) GitHub Action (also runnable
 on demand from the **Actions** tab → *Run workflow*), which runs
 [`scripts/sync_pipeline_meta.py`](scripts/sync_pipeline_meta.py) against the GitHub API for
-every `repo:` value found in `_pipelines/`. The README sync strips the nf-core logo/badges
-header and rewrites relative links/images to absolute GitHub URLs, so it's not quite a 1:1 raw
+every `repo:` value found in `_pipelines/`. The README sync strips the README's own title
+(a `# Title` line or the nf-core logo block, since the page header already shows the name)
+and the badges under it, and rewrites relative links/images to absolute GitHub URLs, so it's not quite a 1:1 raw
 dump — but otherwise whatever's in the repo's README (including unfinished `TODO nf-core:`
 boilerplate on early-stage pipelines) is what shows up on the site. **To change a pipeline
 page's content, edit the README in that pipeline's own repo** — it appears here on the next
