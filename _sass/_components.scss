@@ -239,13 +239,14 @@ a.card:hover, .card--link:hover { transform: translateY(-3px); box-shadow: $shad
   align-self: flex-start;
   position: relative;
   z-index: 1;
-  padding-left: 8px;
 }
 .team-stack__avatar {
   position: relative;
+  flex-shrink: 0;
   width: 30px;
   height: 30px;
-  margin-left: -8px;
+  // The global img max-width: 100% would squash a lone avatar into an oval.
+  max-width: none;
   border-radius: 50%;
   border: 2px solid $white;
   object-fit: cover;
@@ -253,6 +254,7 @@ a.card:hover, .card--link:hover { transform: translateY(-3px); box-shadow: $shad
   box-shadow: 0 1px 3px rgba(18, 59, 41, .18);
   transition: transform .15s ease;
 }
+.team-stack__avatar + .team-stack__avatar { margin-left: -8px; }
 .team-stack__avatar:hover { transform: translateY(-2px); z-index: 10 !important; }
 
 // Card with GitHub/paper buttons: the card is a <div>, and the title link's
