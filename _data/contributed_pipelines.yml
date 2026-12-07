@@ -1,0 +1,33 @@
+# Pipelines led by other teams where we've contributed code: lighter-touch work
+# (often at nf-core hackathons) than the projects in external_projects.yml.
+# Rendered in their own section on the Pipelines page; each card links out.
+#
+#   name          pipeline name as shown on the card
+#   org           who maintains it
+#   url           where the card links to
+#   repo          owner/name on GitHub
+#   summary       one or two lines on what the pipeline does
+#   contribution  what we added, and where (shown under "Our contribution")
+#   team          GitHub handles from _data/team.yml, biggest contributor first
+- name: nf-core/seqinspector
+  org: nf-core
+  url: https://nf-co.re/seqinspector
+  repo: nf-core/seqinspector
+  summary: >
+    A QC-only pipeline for sequencing data, aimed at core facilities and groups
+    with high sequencing throughput, producing global and per-group MultiQC reports.
+  contribution: >
+    Support for Oxford Nanopore run folders, plus BAM input (in review),
+    built at the nf-core hackathon in Barcelona, October 2026.
+  team: [chriswyatt1, FernandoDuarteF]
+- name: nf-core/seqsubmit
+  org: nf-core
+  url: https://nf-co.re/seqsubmit
+  repo: nf-core/seqsubmit
+  summary: >
+    Simplifies submitting genomic data (assemblies, bins and MAGs) to public
+    repositories such as ENA.
+  contribution: >
+    The assembly submission subworkflow, built with the MGnify team at the
+    nf-core hackathon in Barcelona, October 2025.
+  team: [FernandoDuarteF]

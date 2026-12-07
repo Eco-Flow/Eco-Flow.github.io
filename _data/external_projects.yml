@@ -1,10 +1,13 @@
 # External projects we advise on / help develop, but which are NOT Eco-Flow
 # pipelines (they're maintained by their own teams). Rendered in a separate,
 # clearly-marked section on the Pipelines page; each card links out to its repo.
+# `team:` lists the GitHub handles (from _data/team.yml) of the Eco-Flow people
+# who worked on it, biggest contributor first; they show as photo circles.
 - name: FSP Assembly Pipeline
   org: Royal Botanic Gardens, Kew
   url: https://github.com/RBGKew/fspassemblypipeline
   repo: RBGKew/fspassemblypipeline
+  team: [FernandoDuarteF, chriswyatt1]
   summary: >
     A Nextflow/nf-core workflow for genome assembly from short-read sequencing
     data — covering pre-processing, assembly and quality control. Developed by
@@ -13,6 +16,19 @@
   org: UCL Orengo Group
   url: https://github.com/UCLOrengoGroup/domain-annotation-pipeline
   repo: UCLOrengoGroup/domain-annotation-pipeline
+  team: [chriswyatt1, FernandoDuarteF]
   summary: >
     A Nextflow pipeline that produces consensus protein-domain annotations for
     protein structures, combining the Chainsaw, Merizo and UniDoc domain parsers.
+    Still the working version; its successor, nf-cath-ted-assign, is in development.
+- name: nf-cath-ted-assign
+  org: UCL Orengo Group
+  url: https://github.com/UCLOrengoGroup/nf-cath-ted-assign
+  repo: UCLOrengoGroup/nf-cath-ted-assign
+  team: [chriswyatt1, FernandoDuarteF]
+  summary: >
+    The next version of the Domain Annotation Pipeline, rebuilt on the nf-core
+    template with nf-core modules and tests. It assigns consensus domain
+    boundaries and CATH superfamilies to protein structures, following the TED
+    approach. Not yet at its first release, after which it will replace the
+    current pipeline.

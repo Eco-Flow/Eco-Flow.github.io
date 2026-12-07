@@ -131,11 +131,17 @@ repo: Eco-Flow/my-pipeline        # owner/name on GitHub — see "Live GitHub st
 nav_order: 8                     # controls order in the nav dropdown & lists
 status: Released                 # Released | In development | Early development
 summary: "One sentence shown on the pipeline cards."
+team: [chriswyatt1, FernandoDuarteF]   # optional — who worked on it (GitHub handles), biggest contributor first
 paper_url: https://doi.org/10.1101/2025.01.01.123456   # optional — the pipeline's paper or preprint
 paper_type: Preprint             # optional — "Paper" (default) or "Preprint"; the button label
 paper_citation: "Smith et al. (2025) bioRxiv"          # optional — short text shown next to the button
 ---
 ```
+
+If `team` is set, small overlapping photo circles of those people appear in the top-right
+corner of the pipeline's card on /pipelines/ (hover a face for the name). Each handle must
+match a `github:` field in [`_data/team.yml`](_data/team.yml); unknown handles are skipped.
+The first person listed sits on top of the stack.
 
 If `paper_url` is set, a **Paper**/**Preprint** button appears on the pipeline's card on
 /pipelines/ and a "Read the paper" button at the top of its own page. When a preprint is
@@ -240,7 +246,10 @@ These pages are built from YAML data files — edit the data, not the page:
 
 - **Team** (About page): [`_data/team.yml`](_data/team.yml) — `current:` and `previous:`
   lists, each entry with `name`, `role`, `photo`, `bio`, and optional `link` and
-  `linkedin` (a LinkedIn URL; adds a "Connect" button to that person's card).
+  `linkedin` (a LinkedIn URL; adds a "Connect" button to that person's card). Anyone who
+  appears in a pipeline's `team:` list also needs `github` (their GitHub handle) and ideally
+  `avatar` — a small square crop in `img/avatars/` (96×96 JPEG) so the pipeline cards don't
+  load the full-size photo; it falls back to `photo` if missing.
 - **Funders / hosts / associated orgs** (About page):
   [`_data/funders.yml`](_data/funders.yml) — `funding:`, `hosts:`, `associated:`.
 - **Ambassadors** (Partners page): [`_data/ambassadors.yml`](_data/ambassadors.yml) —
@@ -250,7 +259,13 @@ These pages are built from YAML data files — edit the data, not the page:
   but don't own. Each entry: `name`, `org`, `url` (links out to the repo), `summary`, and
   optionally `repo` (`org/name`, e.g. `RBGKew/fspassemblypipeline`) — add `repo` to also
   surface that project's live star count in the "Pipelines we've helped build" callout on
-  the [Numbers page](#the-eco-flow-in-numbers-page-numbers).
+  the [Numbers page](#the-eco-flow-in-numbers-page-numbers). Add `team` (GitHub handles,
+  as for pipelines) to show who worked on it.
+- **Pipelines we've contributed to** (Pipelines page, the section after "Projects we
+  support"): [`_data/contributed_pipelines.yml`](_data/contributed_pipelines.yml) — other
+  teams' pipelines where we've made commits (often at hackathons), a lighter touch than the
+  external projects above. Each entry: `name`, `org`, `url`, `repo`, `summary`,
+  `contribution` (what we added and where), and `team`.
 - **Training course** (the `/training/` page): [`_data/training.yml`](_data/training.yml) —
   course intro, funder credit, and the list of `parts`. Lessons are pulled from the training repo
   and rendered on-site — see ["Adding a training lesson"](#adding-a-training-lesson-the-training-course).

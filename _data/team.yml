@@ -1,7 +1,9 @@
 current:
   - name: Chris Wyatt
+    github: chriswyatt1
     role: Project Lead
     photo: /img/chris_n.jpg
+    avatar: /img/avatars/chris.jpg  # small square crop for the pipeline-card circles
     bio: Senior bioinformatician with a background in omic technologies and pipeline development.
     linkedin: https://www.linkedin.com/in/christopher-wyatt-653800235/
   - name: Seirian Sumner
@@ -10,18 +12,23 @@ current:
     bio: Professor and leading researcher in ecology and genomics.
     linkedin: https://www.linkedin.com/in/seirian-sumner/
   - name: Fernando Duarte Frutos
+    github: FernandoDuarteF
     role: Research Technician
     photo: /img/fernando.jpg
+    avatar: /img/avatars/fernando.jpg  # small square crop for the pipeline-card circles
     bio: Bioinformatician with an interest in genomics and pipeline development.
     linkedin: https://www.linkedin.com/in/fernando-duarte-frutos/
 
 previous:
   - name: Simon Murray
+    github: just-simon-5
     role: Technical Lead
     photo: /img/Simon.png
+    avatar: /img/avatars/simon.jpg  # small square crop for the pipeline-card circles
     bio: Senior bioinformatician in pipeline development and containerisation. Now a bioinformatics engineer at Genomics England.
     linkedin: https://www.linkedin.com/in/simon-murray-856102156/
   - name: Yannick Wurm
+    github: yannickwurm
     role: Bioinformatics Advisor
     photo: /img/yannick.png
     bio: Professor and data scientist expert on genome analysis and evolution, working with ants and pollinators.

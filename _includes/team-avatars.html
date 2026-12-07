@@ -1,0 +1,25 @@
+{%- comment -%}
+  Small overlapping photo circles showing which Eco-Flow team members worked on
+  a pipeline. Pass `members`: a list of GitHub handles, each matching a
+  `github:` field in _data/team.yml (current or previous team). Handles with no
+  match are skipped, so a typo just drops that circle rather than breaking the
+  card. List the biggest contributor first: they sit on top of the stack.
+{%- endcomment -%}
+{%- if include.members and include.members.size > 0 -%}
+{%- assign team_all = site.data.team.current | concat: site.data.team.previous -%}
+{%- assign team_names = "" | split: "" -%}
+{%- for handle in include.members -%}
+  {%- assign person = team_all | where: "github", handle | first -%}
+  {%- if person -%}{%- assign team_names = team_names | push: person.name -%}{%- endif -%}
+{%- endfor -%}
+{%- if team_names.size > 0 -%}
+<span class="team-stack" role="img" aria-label="Eco-Flow team: {{ team_names | join: ', ' }}">
+  {%- for handle in include.members -%}
+  {%- assign person = team_all | where: "github", handle | first -%}
+  {%- if person -%}
+  <img class="team-stack__avatar" src="{{ person.avatar | default: person.photo | relative_url }}" alt="" title="{{ person.name }}" width="30" height="30" loading="lazy" style="z-index: {{ include.members.size | minus: forloop.index0 }}">
+  {%- endif -%}
+  {%- endfor -%}
+</span>
+{%- endif -%}
+{%- endif -%}
