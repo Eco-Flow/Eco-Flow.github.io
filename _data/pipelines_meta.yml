@@ -8,6 +8,11 @@ Eco-Flow/excon:
   released_at: Nov 24, 2026
   stars: 13
   updated_at: Nov 26, 2026
+Eco-Flow/insectgenomeassembly:
+  latest_release: 1.0.0
+  released_at: Dec 7, 2026
+  stars: 0
+  updated_at: Dec 7, 2026
 Eco-Flow/nanoporemetabarcoding:
   latest_release: v.1.0.0
   released_at: Jul 23, 2026
@@ -31,6 +36,3 @@ nf-core/genomeqc:
   released_at: Sep 16, 2026
   stars: 27
   updated_at: Nov 11, 2026
-nf-core/gwas:
-  stars: 28
-  updated_at: Nov 17, 2026

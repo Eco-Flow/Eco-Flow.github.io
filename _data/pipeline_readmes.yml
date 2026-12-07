@@ -1,5 +1,5 @@
-"Eco-Flow/comparete": "# CompareTE\nA pipeline to compare TE content across genomes\
-  \ using various platforms.\n\n<img src=\"https://raw.githubusercontent.com/Eco-Flow/comparete/main/assets/bitmap.png\"\
+"Eco-Flow/comparete": "A pipeline to compare TE content across genomes using various\
+  \ platforms.\n\n<img src=\"https://raw.githubusercontent.com/Eco-Flow/comparete/main/assets/bitmap.png\"\
   \ alt=\"CompareTE pipeline\" width=\"70%\">\n\n# Requirements\n\n- **Nextflow**\
   \ >=26.04 ([install](https://www.nextflow.io/docs/latest/getstarted.html#installation))\n\
   - **Java** 11+ (required by Nextflow)\n- **Container engine** \u2014 one of:\n \
@@ -89,19 +89,17 @@
   \ -resume --earlgrey`\n\nTo run orthofinder on your input species:\n\n`nextflow\
   \ run main.nf -profile docker,test_bacteria -resume --orthofinder`\n\n# Test a docker\
   \ container:\n`docker run -it --volume $PWD:$PWD <container> bash`"
-"Eco-Flow/excon": "# EXCON\n\n[![GitHub release](https://img.shields.io/github/v/release/Eco-Flow/excon)](https://github.com/Eco-Flow/excon/releases/latest)\n\
-  [![Pipeline Tests](https://github.com/Eco-Flow/excon/actions/workflows/nf-test.yml/badge.svg)](https://github.com/Eco-Flow/excon/actions/workflows/nf-test.yml)\n\
-  [![nf-test](https://img.shields.io/badge/unit_tests-nf--test-337ab7.svg)](https://www.nf-test.com)\n\
-  \nA Nextflow pipeline for gene family **EX**pansion and **CON**traction analysis\
-  \ \nacross multiple species using CAFE5.\n\nGiven a set of genome assemblies and\
-  \ annotations, EXCON builds orthogroups with \nOrthoFinder, fits and compares multiple\
-  \ CAFE models to identify gene families \nevolving at significantly different rates,\
-  \ and automatically selects the \nbest-fitting model for downstream analysis. Optionally,\
-  \ GO enrichment analysis \ncan be run on expanded and contracted gene families,\
-  \ and on genes grouped by \nchromosome.\n\nIt works with any set of species that\
-  \ have a genome (fasta) and annotation (gff) file. \n(minimum of 5 species ideally\
-  \ up to around 30). Maximum 100 species (normally). \n\n## Overview\n\nThe general\
-  \ pipeline logic is as follows:\n\n<img width=\"398\" alt=\"image\" src=\"https://raw.githubusercontent.com/Eco-Flow/excon/main/docs/images/excon_pipeline.5.svg\"\
+"Eco-Flow/excon": "A Nextflow pipeline for gene family **EX**pansion and **CON**traction\
+  \ analysis \nacross multiple species using CAFE5.\n\nGiven a set of genome assemblies\
+  \ and annotations, EXCON builds orthogroups with \nOrthoFinder, fits and compares\
+  \ multiple CAFE models to identify gene families \nevolving at significantly different\
+  \ rates, and automatically selects the \nbest-fitting model for downstream analysis.\
+  \ Optionally, GO enrichment analysis \ncan be run on expanded and contracted gene\
+  \ families, and on genes grouped by \nchromosome.\n\nIt works with any set of species\
+  \ that have a genome (fasta) and annotation (gff) file. \n(minimum of 5 species\
+  \ ideally up to around 30). Maximum 100 species (normally). \n\n## Overview\n\n\
+  The general pipeline logic is as follows:\n\n<img width=\"398\" alt=\"image\" src=\"\
+  https://raw.githubusercontent.com/Eco-Flow/excon/main/docs/images/excon_pipeline.5.svg\"\
   \ align=\"right\" />\n\n* Downloads genome and annotation files from NCBI `[NCBIGENOMEDOWNLOAD]`,\
   \ or you provide your own.\n* Or starts from proteomes you provide, one protein\
   \ per gene `[PREPARE_PROTEINS]` (see `--input_proteins`).\n* Unzips the files, if\
@@ -729,6 +727,79 @@
   \ module, you would need to cite BUSCO, Quast, AGAT\n\n## Contact Us\n\nIf you need\
   \ any support do not hesitate to contact us at any of:\n\n`c.wyatt [at] ucl.ac.uk`\
   \ \n\n`ecoflow.ucl [at] gmail.com`"
+"Eco-Flow/insectgenomeassembly": |-
+  ## Introduction
+
+  **Eco-Flow/insectgenomeassembly** is a bioinformatics pipeline that assembles chromosome-level genomes from PacBio HiFi and Hi-C reads, built for insect genomes. Contigs are scaffolded with Hi-C and the scaffolds are curated by explicit rules rather than by eye: a telomere-capped contig end is a chromosome end, every join needs Hi-C support, and every cut, join and refused join is logged with its evidence. The original scripts are on the [`prototype`](https://github.com/Eco-Flow/insectgenomeassembly/tree/prototype) branch.
+
+  ![Eco-Flow/insectgenomeassembly metro map](https://raw.githubusercontent.com/Eco-Flow/insectgenomeassembly/main/docs/images/metro_map.png)
+
+  The pipeline runs these steps:
+
+  1. Merge the sequencing runs of each sample ([`cat`](https://www.gnu.org/software/coreutils/))
+  2. Read QC: HiFi reads ([`NanoPlot`](https://github.com/wdecoster/NanoPlot)), Hi-C reads ([`FastQC`](https://www.bioinformatics.babraham.ac.uk/projects/fastqc/))
+  3. k-mer profile of the HiFi reads ([`meryl`](https://github.com/marbl/meryl)), genome size and heterozygosity ([`GenomeScope2`](https://github.com/tbenavi1/genomescope2.0)), and a genome size that keeps high-copy satellite
+  4. Contig assembly ([`hifiasm`](https://github.com/chhylp123/hifiasm)): phased with Hi-C for a diploid sample (hap1, hap2), and from the HiFi reads alone; optionally with haplotype duplicates purged from the latter ([`purge_dups`](https://github.com/dfguan/purge_dups))
+  5. QC of every contig set ([`seqkit`](https://bioinf.shenwei.me/seqkit/), [`BUSCO`](https://busco.ezlab.org/), [`Merqury`](https://github.com/marbl/merqury), telomere-capped ends, optionally a satellite's share against the reads), and the set to scaffold chosen by rule
+  6. Hi-C mapping ([`bwa-mem2`](https://github.com/bwa-mem2/bwa-mem2), [`pairtools`](https://github.com/open2c/pairtools)), scaffolding ([`YaHS`](https://github.com/c-zhou/yahs)) and contact maps for Juicebox ([`Juicer Tools`](https://github.com/aidenlab/juicer))
+  7. Rule-based curation: telomere arrays, satellite arrays ([`TRF`](https://github.com/Benson-Genomics-Lab/TRF)), cuts and joins tested against the Hi-C contact curve, grouping, a fusion check of Hi-C-linked telomere-capped ends (in the other haplotype too, when there is something to check), the layout by rule with a log of every decision, and a contact map of the layout for review in Juicebox
+  8. Finalising: the layout applied, mitochondrial scaffolds removed ([`minimap2`](https://github.com/lh3/minimap2)), chromosomes named by size, sequence the scaffolded haplotype lacks rescued from the other, a final contact map, and the final QC
+  9. Present QC ([`MultiQC`](http://multiqc.info/))
+
+  Planned for later versions (see the [roadmap](https://github.com/Eco-Flow/insectgenomeassembly/issues/2)): carrying an existing annotation across ([`Liftoff`](https://github.com/agshumate/Liftoff)), a read-level telomere check, finalising from a layout reviewed in Juicebox, and a route for PacBio CLR reads.
+
+  ## Usage
+
+  > [!NOTE]
+  > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
+
+  First, prepare a samplesheet that lists the reads of each sample:
+
+  `samplesheet.csv`:
+
+  ```csv
+  sample,datatype,fastq_1,fastq_2
+  species_a,pacbio_hifi,species_a_hifi_run1.fastq.gz,
+  species_a,pacbio_hifi,species_a_hifi_run2.fastq.gz,
+  species_a,hic,species_a_hic_R1.fastq.gz,species_a_hic_R2.fastq.gz
+  ```
+
+  Each row is one PacBio HiFi file, or one pair of Hi-C files (read 1 and read 2 on the same row). Sequencing providers often send several files of each type, one for each SMRT Cell or sequencing lane: list each on its own row with the same sample name, and the pipeline joins them. Every sample needs HiFi reads. The [usage documentation](https://github.com/Eco-Flow/insectgenomeassembly/blob/main/docs/usage.md#samplesheet-input) explains the samplesheet with a worked example.
+
+  Now, you can run the pipeline using:
+
+  ```bash
+  nextflow run Eco-Flow/insectgenomeassembly \
+     -profile <docker/singularity/.../institute> \
+     --input samplesheet.csv \
+     --outdir <OUTDIR>
+  ```
+
+  > [!WARNING]
+  > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
+
+  ## Credits
+
+  Eco-Flow/insectgenomeassembly was originally written by Chris Wyatt.
+
+  ## Contributions and Support
+
+  If you would like to contribute to this pipeline, please see the [contributing guidelines](https://github.com/Eco-Flow/insectgenomeassembly/blob/main/docs/CONTRIBUTING.md).
+
+  ## Citations
+
+  <!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
+  <!-- If you use Eco-Flow/insectgenomeassembly for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
+
+  An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](https://github.com/Eco-Flow/insectgenomeassembly/blob/main/CITATIONS.md) file.
+
+  This pipeline uses code and infrastructure developed and maintained by the [nf-core](https://nf-co.re) community, reused here under the [MIT license](https://github.com/nf-core/tools/blob/main/LICENSE).
+
+  > **The nf-core framework for community-curated bioinformatics pipelines.**
+  >
+  > Philip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.
+  >
+  > _Nat Biotechnol._ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x).
 "Eco-Flow/nanoporemetabarcoding": "<!--\n<h1>\n  <picture>\n    <source media=\"(prefers-color-scheme:\
   \ dark)\" srcset=\"https://raw.githubusercontent.com/Eco-Flow/nanoporemetabarcoding/dev/docs/images/nf-core-nanoporemetabarcoding_logo_dark.png\"\
   >\n    <img alt=\"nf-core/nanoporemetabarcoding\" src=\"https://raw.githubusercontent.com/Eco-Flow/nanoporemetabarcoding/dev/docs/images/nf-core-nanoporemetabarcoding_logo_light.png\"\
@@ -953,12 +1024,11 @@
   \ Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm,\
   \ Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.\n>\n> _Nat Biotechnol._\
   \ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x)."
-"Eco-Flow/pollen-metabarcoding": "# nf-pollen-metabarcoding\n\nA reproducible Nextflow\
-  \ workflow for processing pollen metabarcoding sequencing data and generating taxonomic\
-  \ profiles of plant species present in pollen samples. The pipeline was developed\
-  \ in collaboration with Exeter University and published in the [Journal of animal\
-  \ ecology : PMC12586786](https://pubmed.ncbi.nlm.nih.gov/40963187/)\n\n<img width=\"\
-  1251\" height=\"201\" alt=\"image\" src=\"https://github.com/user-attachments/assets/fad7ef75-1f17-460d-853c-fb7c45f8cf5e\"\
+"Eco-Flow/pollen-metabarcoding": "A reproducible Nextflow workflow for processing\
+  \ pollen metabarcoding sequencing data and generating taxonomic profiles of plant\
+  \ species present in pollen samples. The pipeline was developed in collaboration\
+  \ with Exeter University and published in the [Journal of animal ecology : PMC12586786](https://pubmed.ncbi.nlm.nih.gov/40963187/)\n\
+  \n<img width=\"1251\" height=\"201\" alt=\"image\" src=\"https://github.com/user-attachments/assets/fad7ef75-1f17-460d-853c-fb7c45f8cf5e\"\
   \ />\n\n\n\n\n## Introduction\n\nPollen metabarcoding enables the identification\
   \ of plant taxa from mixed pollen samples using high-throughput DNA sequencing.\
   \ These approaches are increasingly used to study pollinator foraging behaviour,\
@@ -1144,20 +1214,19 @@
   \ large, real-world replication testing.\n\n## Contact Us\n\nIf you need any support\
   \ do not hesitate to contact us at any of:\n\n`c.wyatt [at] ucl.ac.uk`\n\n`ecoflow.ucl\
   \ [at] gmail.com`"
-"Eco-Flow/synteny": "# Eco-Flow/synteny\n\nA simple pipeline to run a macro synteny\
-  \ analysis across more distant phylogenetic distances. \n\nIt is under development,\
-  \ so if you wish to use the pipeline for your own research, please contact us (ecoflow.ucl\
-  \ [at] gmail.com). \nWe can give you the up to date detail for the methods and the\
-  \ up to date figures. When it is published we will release a final version.\n\n\
-  Synteny is the study of chromosome arrangement and gene order. Over evolutionary\
-  \ time, two species diverge from the state of the common ancestor, due to a variety\
-  \ of structural changes. These include indels, inversions, translocations, fusions\
-  \ and fissions. This pipeline aims to produce common synteny plots, as well as tables\
-  \ documenting the types of syntenic changes.\n\nThe pipeline takes a csv (comma\
-  \ separated value) file as input, which contains the species you wish to compare\
-  \ followed by their RefSeq ID. Genomes must be chromosome level assemblies, with\
-  \ a maximum of 50 chromosomes/scaffolds. \n\nThe main pipeline logic is as follows:\n\
-  \n![image info](https://raw.githubusercontent.com/Eco-Flow/synteny/main/docs/img/pipeline.png)\n\
+"Eco-Flow/synteny": "A simple pipeline to run a macro synteny analysis across more\
+  \ distant phylogenetic distances. \n\nIt is under development, so if you wish to\
+  \ use the pipeline for your own research, please contact us (ecoflow.ucl [at] gmail.com).\
+  \ \nWe can give you the up to date detail for the methods and the up to date figures.\
+  \ When it is published we will release a final version.\n\nSynteny is the study\
+  \ of chromosome arrangement and gene order. Over evolutionary time, two species\
+  \ diverge from the state of the common ancestor, due to a variety of structural\
+  \ changes. These include indels, inversions, translocations, fusions and fissions.\
+  \ This pipeline aims to produce common synteny plots, as well as tables documenting\
+  \ the types of syntenic changes.\n\nThe pipeline takes a csv (comma separated value)\
+  \ file as input, which contains the species you wish to compare followed by their\
+  \ RefSeq ID. Genomes must be chromosome level assemblies, with a maximum of 50 chromosomes/scaffolds.\
+  \ \n\nThe main pipeline logic is as follows:\n\n![image info](https://raw.githubusercontent.com/Eco-Flow/synteny/main/docs/img/pipeline.png)\n\
   \n* Downloads the genome and gene annotation files `[DOWNLOAD]`.\n* Extract gene\
   \ fasta sequences `[GFFREAD]`.\n* Finds orthologous genes using last `[JCVI]`.\n\
   * Find syntenic block using MCScanX `[SYNTENY]`.\n* **FUTURE**: Plot figures and\
@@ -1407,91 +1476,3 @@
   \ Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm,\
   \ Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.\n>\n> _Nat Biotechnol._\
   \ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x)."
-"nf-core/gwas": |-
-  ## Introduction
-
-  **nf-core/gwas** is a bioinformatics pipeline that ...
-
-  <!-- TODO nf-core:
-     Complete this sentence with a 2-3 sentence summary of what types of data the pipeline ingests, a brief overview of the
-     major pipeline sections and the types of output it produces. You're giving an overview to someone new
-     to nf-core here, in 15-20 seconds. For an example, see https://github.com/nf-core/rnaseq/blob/master/README.md#introduction
-  -->
-
-  <!-- TODO nf-core: Include a figure that guides the user through the major workflow steps. Many nf-core
-       workflows use the "tube map" design for that. See https://nf-co.re/docs/community/brand/workflow-schematics#examples for examples.   -->
-  <!-- TODO nf-core: Fill in short bullet-pointed list of the default steps in the pipeline -->2. Present QC for raw reads ([`MultiQC`](http://multiqc.info/))
-
-  ## Usage
-
-  > [!NOTE]
-  > If you are new to Nextflow and nf-core, please refer to [this page](https://nf-co.re/docs/get_started/environment_setup/overview) on how to set-up Nextflow. Make sure to [test your setup](https://nf-co.re/docs/get_started/run-your-first-pipeline) with `-profile test` before running the workflow on actual data.
-
-  <!-- TODO nf-core: Describe the minimum required steps to execute the pipeline, e.g. how to prepare samplesheets.
-       Explain what rows and columns represent. For instance (please edit as appropriate):
-
-  First, prepare a samplesheet with your input data that looks as follows:
-
-  `samplesheet.csv`:
-
-  ```csv
-  sample,fastq_1,fastq_2
-  CONTROL_REP1,AEG588A1_S1_L002_R1_001.fastq.gz,AEG588A1_S1_L002_R2_001.fastq.gz
-  ```
-
-  Each row represents a fastq file (single-end) or a pair of fastq files (paired end).
-
-  -->
-
-  Now, you can run the pipeline using:
-
-  <!-- TODO nf-core: update the following command to include all required parameters for a minimal example -->
-
-  ```bash
-  nextflow run nf-core/gwas \
-     -profile <docker/singularity/.../institute> \
-     --input samplesheet.csv \
-     --outdir <OUTDIR>
-  ```
-
-  > [!WARNING]
-  > Please provide pipeline parameters via the CLI or Nextflow `-params-file` option. Custom config files including those provided by the `-c` Nextflow option can be used to provide any configuration _**except for parameters**_; see [docs](https://nf-co.re/docs/running/run-pipelines#using-parameter-files).
-
-  For more details and further functionality, please refer to the [usage documentation](https://nf-co.re/gwas/usage) and the [parameter documentation](https://nf-co.re/gwas/parameters).
-
-  ## Pipeline output
-
-  To see the results of an example test run with a full size dataset refer to the [results](https://nf-co.re/gwas/results) tab on the nf-core website pipeline page.
-  For more details about the output files and reports, please refer to the
-  [output documentation](https://nf-co.re/gwas/output).
-
-  ## Credits
-
-  nf-core/gwas was originally written by Chris Wyatt, Fernando Duarte, Maxime Laurent.
-
-  We thank the following people for their extensive assistance in the development of this pipeline:
-
-  <!-- TODO nf-core: If applicable, make list of people who have also contributed -->
-
-  ## Contributions and Support
-
-  If you would like to contribute to this pipeline, please see the [contributing guidelines](https://github.com/nf-core/gwas/blob/dev/docs/CONTRIBUTING.md).
-
-  For further information or help, don't hesitate to get in touch on the [Slack `#gwas` channel](https://nfcore.slack.com/channels/gwas) (you can join with [this invite](https://nf-co.re/join/slack)).
-
-  ## Citations
-
-  <!-- TODO nf-core: Add citation for pipeline after first release. Uncomment lines below and update Zenodo doi and badge at the top of this file. -->
-  <!-- If you use nf-core/gwas for your analysis, please cite it using the following doi: [10.5281/zenodo.XXXXXX](https://doi.org/10.5281/zenodo.XXXXXX) -->
-
-  <!-- TODO nf-core: Add bibliography of tools and data used in your pipeline -->
-
-  An extensive list of references for the tools used by the pipeline can be found in the [`CITATIONS.md`](https://github.com/nf-core/gwas/blob/dev/CITATIONS.md) file.
-
-  You can cite the `nf-core` publication as follows:
-
-  > **The nf-core framework for community-curated bioinformatics pipelines.**
-  >
-  > Philip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.
-  >
-  > _Nat Biotechnol._ 2020 Feb 13. doi: [10.1038/s41587-020-0439-x](https://dx.doi.org/10.1038/s41587-020-0439-x).
