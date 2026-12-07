@@ -20,3 +20,15 @@
   summary: >
     A Nextflow pipeline that produces consensus protein-domain annotations for
     protein structures, combining the Chainsaw, Merizo and UniDoc domain parsers.
+    Still the working version; its successor, nf-cath-ted-assign, is in development.
+- name: nf-cath-ted-assign
+  org: UCL Orengo Group
+  url: https://github.com/UCLOrengoGroup/nf-cath-ted-assign
+  repo: UCLOrengoGroup/nf-cath-ted-assign
+  team: [chriswyatt1, FernandoDuarteF]
+  summary: >
+    The next version of the Domain Annotation Pipeline, rebuilt on the nf-core
+    template with nf-core modules and tests. It assigns consensus domain
+    boundaries and CATH superfamilies to protein structures, following the TED
+    approach. Not yet at its first release, after which it will replace the
+    current pipeline.
