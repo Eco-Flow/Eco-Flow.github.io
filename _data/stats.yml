@@ -2,84 +2,93 @@
 # DO NOT edit by hand - values are overwritten on the next nightly sync.
 updated: '2026-12-08'
 since: '2026-06-27'
-pageviews_all: 1050
+pageviews_all: 1060
 visits_all: 660
-pageviews_30d: 430
+pageviews_30d: 440
 visits_30d: 220
-pageviews_7d: 63
-visits_7d: 47
-countries_7d: 9
+pageviews_7d: 75
+visits_7d: 51
+countries_7d: 10
 countries_all: 38
 top_pages:
 - path: /
-  views: 15
+  views: 16
+- path: /pipelines/excon/
+  views: 6
+- path: /pipelines/
+  views: 4
 - path: /pipelines/synteny/
   views: 4
-- path: /pipelines/excon/
-  views: 4
-- path: /pipelines/comparete/
+- path: /pipelines/genomeqc/
   views: 3
 - path: /training/nfcore-ampliseq/
   views: 3
-- path: /pipelines/genomeqc/
+- path: /pipelines/comparete/
   views: 3
+- path: /partners/
+  views: 2
 - path: /numbers/
   views: 2
 - path: /2026/05/27/leuven-evolutionary-genomics.html
   views: 2
+- path: /about/
+  views: 2
+- path: /services/
+  views: 2
 - path: /2025/04/01/hackathon-london.html
+  views: 2
+- path: /training/nfcore-rnaseq/
   views: 2
 - path: /training/setup/
   views: 2
 - path: /blog/
   views: 2
+- path: /events/
+  views: 2
 - path: /2025/03/19/nextflow_training.html
+  views: 2
+- path: /training/
   views: 2
 - path: /training/seqera-platform/
   views: 2
-- path: /training/nfcore-rnaseq/
-  views: 2
-- path: /services/
-  views: 2
-- path: /pipelines/
-  views: 2
-- path: /citations/
-  views: 1
-- path: /about/
-  views: 1
-- path: /training/github-basics/
-  views: 1
-- path: /pipelines/about/
-  views: 1
-- path: /training/
-  views: 1
-- path: /partners/
+- path: /training/pipelines/
   views: 1
 - path: /2025/09/01/biofair-fellowship.html
   views: 1
 - path: /events/2026-11-23-nextflow-day-birmingham/
   views: 1
-- path: /events/
+- path: /pipelines/about/
+  views: 1
+- path: /training/github-basics/
+  views: 1
+- path: /funding/
+  views: 1
+- path: /pipelines/insectgenomeassembly/
   views: 1
 - path: /training/hpc/
   views: 1
-- path: /training/pipelines/
+- path: /citations/
+  views: 1
+- path: /pipelines/nanoporemetabarcoding/
   views: 1
 top_countries:
 - name: US
-  views: 24
-  visits: 20
+  views: 25
+  visits: 21
 - name: CN
-  views: 23
-  visits: 17
+  views: 24
+  visits: 18
 - name: GB
-  views: 6
-  visits: 4
+  views: 9
+  visits: 5
 - name: SG
   views: 3
   visits: 3
 - name: AT
   views: 1
+  visits: 1
+- name: FR
+  views: 7
   visits: 1
 - name: JP
   views: 3
