@@ -2,13 +2,13 @@
 # DO NOT edit by hand - values are overwritten on the next nightly sync.
 updated: '2026-12-10'
 since: '2026-06-27'
-pageviews_all: 700
-visits_all: 400
+pageviews_all: 1060
+visits_all: 670
 pageviews_30d: 430
 visits_30d: 210
-pageviews_7d: 60
-visits_7d: 34
-countries_7d: 10
+pageviews_7d: 64
+visits_7d: 35
+countries_7d: 11
 countries_all: 38
 top_pages:
 - path: /
@@ -16,13 +16,15 @@ top_pages:
 - path: /pipelines/excon/
   views: 8
 - path: /pipelines/
-  views: 5
+  views: 6
 - path: /pipelines/synteny/
   views: 3
 - path: /pipelines/genomeqc/
   views: 3
 - path: /training/
   views: 3
+- path: /partners/
+  views: 2
 - path: /numbers/
   views: 2
 - path: /about/
@@ -35,8 +37,10 @@ top_pages:
   views: 2
 - path: /events/
   views: 2
-- path: /partners/
-  views: 1
+- path: /pipelines/nanoporemetabarcoding/
+  views: 2
+- path: /pipelines/comparete/
+  views: 2
 - path: /pipelines/insectgenomeassembly/
   views: 1
 - path: /funding/
@@ -47,19 +51,15 @@ top_pages:
   views: 1
 - path: /services/
   views: 1
-- path: /pipelines/nanoporemetabarcoding/
-  views: 1
-- path: /pipelines/comparete/
-  views: 1
 top_countries:
 - name: US
-  views: 22
-  visits: 19
+  views: 24
+  visits: 20
 - name: GB
   views: 9
   visits: 5
 - name: CN
-  views: 10
+  views: 11
   visits: 2
 - name: JP
   views: 4
@@ -76,6 +76,9 @@ top_countries:
 - name: FR
   views: 7
   visits: 1
+- name: DE
+  views: 1
+  visits: 0
 - name: HK
   views: 1
   visits: 0
