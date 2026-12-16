@@ -6,13 +6,13 @@ pageviews_all: 1050
 visits_all: 660
 pageviews_30d: 400
 visits_30d: 200
-pageviews_7d: 45
-visits_7d: 27
+pageviews_7d: 46
+visits_7d: 28
 countries_7d: 10
 countries_all: 39
 top_pages:
 - path: /
-  views: 11
+  views: 12
 - path: /pipelines/excon/
   views: 5
 - path: /training/
@@ -55,8 +55,8 @@ top_pages:
   views: 1
 top_countries:
 - name: US
-  views: 18
-  visits: 15
+  views: 19
+  visits: 16
 - name: CN
   views: 11
   visits: 3
