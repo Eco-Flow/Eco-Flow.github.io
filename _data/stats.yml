@@ -2,17 +2,17 @@
 # DO NOT edit by hand - values are overwritten on the next nightly sync.
 updated: '2026-12-16'
 since: '2026-06-27'
-pageviews_all: 700
-visits_all: 400
-pageviews_30d: 400
-visits_30d: 200
-pageviews_7d: 49
-visits_7d: 30
+pageviews_all: 1060
+visits_all: 670
+pageviews_30d: 410
+visits_30d: 210
+pageviews_7d: 52
+visits_7d: 33
 countries_7d: 10
 countries_all: 39
 top_pages:
 - path: /
-  views: 13
+  views: 15
 - path: /pipelines/excon/
   views: 5
 - path: /training/
@@ -21,9 +21,9 @@ top_pages:
   views: 4
 - path: /training/hpc-config/
   views: 2
-- path: /training/pipelines/
-  views: 2
 - path: /pipelines/about/
+  views: 2
+- path: /training/pipelines/
   views: 2
 - path: /pipelines/comparete/
   views: 2
@@ -53,20 +53,22 @@ top_pages:
   views: 1
 - path: /training/nanopore-metabarcoding/
   views: 1
+- path: /training/hpc/
+  views: 1
 - path: /pipelines/nanoporemetabarcoding/
   views: 1
 top_countries:
 - name: US
-  views: 22
-  visits: 18
+  views: 24
+  visits: 20
 - name: CN
   views: 11
   visits: 3
+- name: GB
+  views: 3
+  visits: 3
 - name: BE
   views: 4
-  visits: 2
-- name: GB
-  views: 2
   visits: 2
 - name: PT
   views: 3
