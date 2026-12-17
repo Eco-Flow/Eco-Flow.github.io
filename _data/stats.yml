@@ -5,16 +5,16 @@ since: '2026-06-27'
 pageviews_all: 1060
 visits_all: 670
 pageviews_30d: 410
-visits_30d: 210
-pageviews_7d: 40
-visits_7d: 29
+visits_30d: 220
+pageviews_7d: 42
+visits_7d: 31
 countries_7d: 7
 countries_all: 39
 top_pages:
 - path: /
-  views: 11
+  views: 12
 - path: /training/
-  views: 3
+  views: 4
 - path: /pipelines/
   views: 3
 - path: /training/hpc-config/
@@ -57,8 +57,8 @@ top_pages:
   views: 1
 top_countries:
 - name: US
-  views: 25
-  visits: 21
+  views: 27
+  visits: 23
 - name: BE
   views: 4
   visits: 2
