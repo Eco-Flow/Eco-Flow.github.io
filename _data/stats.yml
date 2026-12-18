@@ -6,22 +6,24 @@ pageviews_all: 1070
 visits_all: 680
 pageviews_30d: 420
 visits_30d: 220
-pageviews_7d: 42
-visits_7d: 33
+pageviews_7d: 45
+visits_7d: 36
 countries_7d: 7
 countries_all: 39
 top_pages:
 - path: /
-  views: 14
+  views: 15
 - path: /training/
   views: 4
 - path: /training/hpc-config/
   views: 3
+- path: /training/commandline/
+  views: 2
+- path: /about/
+  views: 2
 - path: /training/pipelines/
   views: 2
 - path: /pipelines/excon/
-  views: 1
-- path: /training/commandline/
   views: 1
 - path: /numbers/
   views: 1
@@ -30,8 +32,6 @@ top_pages:
 - path: /2026/07/21/diets-symposium-workshop.html
   views: 1
 - path: /pipelines/insectgenomeassembly/
-  views: 1
-- path: /about/
   views: 1
 - path: /funding/
   views: 1
@@ -59,8 +59,8 @@ top_pages:
   views: 1
 top_countries:
 - name: US
-  views: 28
-  visits: 24
+  views: 31
+  visits: 27
 - name: BE
   views: 4
   visits: 2
