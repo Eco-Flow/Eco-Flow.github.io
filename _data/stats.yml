@@ -6,13 +6,13 @@ pageviews_all: 1080
 visits_all: 690
 pageviews_30d: 420
 visits_30d: 220
-pageviews_7d: 42
-visits_7d: 33
+pageviews_7d: 45
+visits_7d: 36
 countries_7d: 8
 countries_all: 39
 top_pages:
 - path: /
-  views: 16
+  views: 18
 - path: /training/hpc-config/
   views: 3
 - path: /training/
@@ -28,6 +28,8 @@ top_pages:
 - path: /numbers/
   views: 1
 - path: /2026/07/21/diets-symposium-workshop.html
+  views: 1
+- path: /funding/
   views: 1
 - path: /training/github-basics/
   views: 1
@@ -51,8 +53,8 @@ top_pages:
   views: 1
 top_countries:
 - name: US
-  views: 27
-  visits: 24
+  views: 29
+  visits: 26
 - name: BE
   views: 4
   visits: 2
@@ -68,9 +70,9 @@ top_countries:
 - name: AM
   views: 3
   visits: 1
-- name: KR
-  views: 1
-  visits: 0
 - name: SG
+  views: 2
+  visits: 1
+- name: KR
   views: 1
   visits: 0
