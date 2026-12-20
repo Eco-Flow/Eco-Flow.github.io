@@ -6,13 +6,13 @@ pageviews_all: 1080
 visits_all: 690
 pageviews_30d: 420
 visits_30d: 220
-pageviews_7d: 47
-visits_7d: 37
+pageviews_7d: 49
+visits_7d: 38
 countries_7d: 8
 countries_all: 39
 top_pages:
 - path: /
-  views: 19
+  views: 20
 - path: /training/hpc-config/
   views: 3
 - path: /training/
@@ -45,6 +45,8 @@ top_pages:
   views: 1
 - path: /training/nanopore-metabarcoding/
   views: 1
+- path: /services/
+  views: 1
 - path: /pipelines/
   views: 1
 - path: /training/hpc/
@@ -57,8 +59,8 @@ top_pages:
   views: 1
 top_countries:
 - name: US
-  views: 30
-  visits: 27
+  views: 31
+  visits: 28
 - name: BE
   views: 4
   visits: 2
@@ -75,7 +77,7 @@ top_countries:
   views: 3
   visits: 1
 - name: SG
-  views: 3
+  views: 4
   visits: 1
 - name: KR
   views: 1
