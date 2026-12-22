@@ -6,13 +6,13 @@ pageviews_all: 1070
 visits_all: 660
 pageviews_30d: 400
 visits_30d: 190
-pageviews_7d: 46
-visits_7d: 36
+pageviews_7d: 47
+visits_7d: 37
 countries_7d: 5
 countries_all: 39
 top_pages:
 - path: /
-  views: 19
+  views: 20
 - path: /about/
   views: 2
 - path: /pipelines/nanoporemetabarcoding/
@@ -53,16 +53,16 @@ top_pages:
   views: 1
 - path: /training/hpc/
   views: 1
-- path: /pipelines/comparete/
-  views: 1
 - path: /training/commandline/
+  views: 1
+- path: /pipelines/comparete/
   views: 1
 - path: /jobs/
   views: 1
 top_countries:
 - name: US
-  views: 34
-  visits: 30
+  views: 35
+  visits: 31
 - name: DE
   views: 3
   visits: 3
