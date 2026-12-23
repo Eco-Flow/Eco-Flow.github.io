@@ -2,17 +2,17 @@
 # DO NOT edit by hand - values are overwritten on the next nightly sync.
 updated: '2026-12-23'
 since: '2026-06-27'
-pageviews_all: 600
-visits_all: 300
-pageviews_30d: 400
-visits_30d: 190
-pageviews_7d: 50
-visits_7d: 40
+pageviews_all: 1080
+visits_all: 660
+pageviews_30d: 340
+visits_30d: 160
+pageviews_7d: 51
+visits_7d: 41
 countries_7d: 7
 countries_all: 39
 top_pages:
 - path: /
-  views: 22
+  views: 23
 - path: /about/
   views: 2
 - path: /pipelines/nanoporemetabarcoding/
@@ -63,8 +63,8 @@ top_pages:
   views: 1
 top_countries:
 - name: US
-  views: 36
-  visits: 31
+  views: 37
+  visits: 32
 - name: DE
   views: 3
   visits: 3
