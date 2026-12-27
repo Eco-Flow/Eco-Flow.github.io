@@ -2,18 +2,36 @@
 # DO NOT edit by hand - values are overwritten on the next nightly sync.
 updated: '2026-12-27'
 since: '2026-06-27'
-pageviews_all: 1060
-visits_all: 650
-pageviews_30d: 230
-visits_30d: 140
-pageviews_7d: 37
-visits_7d: 28
+pageviews_all: 1070
+visits_all: 660
+pageviews_30d: 240
+visits_30d: 150
+pageviews_7d: 49
+visits_7d: 40
 countries_7d: 9
 countries_all: 40
 top_pages:
 - path: /
   views: 12
+- path: /pipelines/
+  views: 3
+- path: /pipelines/excon/
+  views: 2
+- path: /jobs/
+  views: 2
+- path: /pipelines/nanoporemetabarcoding/
+  views: 2
+- path: /services/
+  views: 2
 - path: /citations/
+  views: 2
+- path: /pipelines/pollen-metabarcoding/
+  views: 2
+- path: /training/nfcore-rnaseq/
+  views: 2
+- path: /pipelines/insectgenomeassembly/
+  views: 2
+- path: /blog/
   views: 2
 - path: /training/pipelines/
   views: 2
@@ -21,36 +39,30 @@ top_pages:
   views: 2
 - path: /events/
   views: 2
-- path: /training/nfcore-rnaseq/
-  views: 2
-- path: /services/
-  views: 2
-- path: /pipelines/
-  views: 2
-- path: /jobs/
-  views: 2
-- path: /pipelines/excon/
+- path: /pipelines/synteny/
   views: 1
-- path: /partners/
-  views: 1
-- path: /training/nfcore-ampliseq/
-  views: 1
-- path: /pipelines/pollen-metabarcoding/
-  views: 1
-- path: /pipelines/insectgenomeassembly/
-  views: 1
-- path: /blog/
-  views: 1
-- path: /training/seqera-platform/
+- path: /2025/09/01/biofair-fellowship.html
   views: 1
 - path: /events/2026-11-23-nextflow-day-birmingham/
   views: 1
-- path: /pipelines/nanoporemetabarcoding/
+- path: /training/seqera-platform/
+  views: 1
+- path: /2026/07/21/diets-symposium-workshop.html
+  views: 1
+- path: /2026/05/27/leuven-evolutionary-genomics.html
+  views: 1
+- path: /training/nfcore-ampliseq/
+  views: 1
+- path: /pipelines/genomeqc/
+  views: 1
+- path: /partners/
+  views: 1
+- path: /2026/06/23/new-website-design.html
   views: 1
 top_countries:
 - name: US
-  views: 23
-  visits: 21
+  views: 35
+  visits: 33
 - name: GB
   views: 2
   visits: 2
