@@ -2,11 +2,11 @@
 # DO NOT edit by hand - values are overwritten on the next nightly sync.
 updated: '2026-12-29'
 since: '2026-06-27'
-pageviews_all: 940
-visits_all: 550
-pageviews_30d: 220
+pageviews_all: 1050
+visits_all: 640
+pageviews_30d: 240
 visits_30d: 150
-pageviews_7d: 42
+pageviews_7d: 43
 visits_7d: 34
 countries_7d: 8
 countries_all: 41
@@ -53,6 +53,8 @@ top_pages:
   views: 1
 - path: /pipelines/genomeqc/
   views: 1
+- path: /pipelines/comparete/
+  views: 1
 - path: /partners/
   views: 1
 - path: /jobs/
@@ -61,7 +63,7 @@ top_pages:
   views: 1
 top_countries:
 - name: US
-  views: 30
+  views: 31
   visits: 28
 - name: GB
   views: 1
