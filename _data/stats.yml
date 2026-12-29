@@ -6,15 +6,15 @@ pageviews_all: 1050
 visits_all: 640
 pageviews_30d: 240
 visits_30d: 150
-pageviews_7d: 43
-visits_7d: 34
+pageviews_7d: 44
+visits_7d: 35
 countries_7d: 8
 countries_all: 41
 top_pages:
 - path: /
   views: 8
 - path: /pipelines/
-  views: 3
+  views: 4
 - path: /training/pipelines/
   views: 2
 - path: /pipelines/excon/
@@ -63,8 +63,8 @@ top_pages:
   views: 1
 top_countries:
 - name: US
-  views: 31
-  visits: 28
+  views: 32
+  visits: 29
 - name: GB
   views: 1
   visits: 1
