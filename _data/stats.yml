@@ -6,18 +6,18 @@ pageviews_all: 910
 visits_all: 560
 pageviews_30d: 200
 visits_30d: 140
-pageviews_7d: 39
-visits_7d: 30
+pageviews_7d: 41
+visits_7d: 32
 countries_7d: 7
 countries_all: 41
 top_pages:
 - path: /
+  views: 5
+- path: /training/
   views: 4
 - path: /pipelines/excon/
   views: 3
 - path: /events/
-  views: 3
-- path: /training/
   views: 3
 - path: /pipelines/insectgenomeassembly/
   views: 2
@@ -65,11 +65,11 @@ top_pages:
   views: 1
 top_countries:
 - name: US
-  views: 27
-  visits: 24
+  views: 28
+  visits: 25
 - name: SG
-  views: 4
-  visits: 2
+  views: 5
+  visits: 3
 - name: IL
   views: 1
   visits: 1
