@@ -97,56 +97,83 @@
   \ Optionally, GO enrichment analysis \ncan be run on expanded and contracted gene\
   \ families, and on genes grouped by \nchromosome.\n\nIt works with any set of species\
   \ that have a genome (fasta) and annotation (gff) file. \n(minimum of 5 species\
-  \ ideally up to around 30). Maximum 100 species (normally). \n\n## Overview\n\n\
-  The general pipeline logic is as follows:\n\n<img width=\"398\" alt=\"image\" src=\"\
-  https://raw.githubusercontent.com/Eco-Flow/excon/main/docs/images/excon_pipeline.5.svg\"\
-  \ align=\"right\" />\n\n* Downloads genome and annotation files from NCBI `[NCBIGENOMEDOWNLOAD]`,\
-  \ or you provide your own.\n* Or starts from proteomes you provide, one protein\
-  \ per gene `[PREPARE_PROTEINS]` (see `--input_proteins`).\n* Unzips the files, if\
-  \ necessary `[GUNZIP]`\n* Sanitises GFF annotations and extracts longest isoform\
-  \ `[AGAT_SPKEEPLONGESTISOFORM]`.\n* Gets the protein sequences `[GFFREAD]`.\n* Renames\
-  \ the genes to gene name (as some will be isoform name) `RENAME_FASTA`.\n* Finds\
-  \ orthologous genes across species `[ORTHOFINDER_CAFE]`, or accepts a pre-computed\
-  \ tree and orthogroups to skip this step (see `--input_tree` / `--input_orthogroups`).\n\
-  * Optionally re-infers the species tree with IQ-TREE2 from a concatenated single-copy\
-  \ orthogroup alignment `[EXTRACT_SINGLE_COPY]`, `[ALIGN_SINGLE_COPY]`, `[CONCAT_SINGLE_COPY]`,\
-  \ `[IQTREE_SPECIES_TREE]`, `[ROOT_TREE]` (see `--iqtree_species_tree`).\n* Rescales\
-  \ OrthoFinder branch lengths and converts to an ultrametric tree for CAFE `[RESCALE_TREE]`,\
-  \ `[CAFE_PREP]`, or time-calibrates it when node ages are supplied, with `ape::chronos`\
-  \ `[DATE_TREE]` or IQ-TREE's LSD2 (subworkflow `[LSD2_DATING]`: `[LSD2_PREPARE]`,\
-  \ `[DATE_TREE_LSD2]`, `[LSD2_CHECK]`) (see `--tree_calibrations`, `--dating_method`).\n\
-  * Optionally restricts the analysis to one clade `[PRUNE_TREE]` (see `--cafe_clade`\
-  \ / `--cafe_species`).\n* Prepares gene count input, estimates the error model,\
-  \ and builds an ultrametric tree `[CAFE_PREP]`.\n* Runs CAFE5 with k=1 to k=`cafe_max_k`\
-  \ (default 6) rate categories in parallel `[CAFE_RUN_K]`.\n* Compares all k runs\
-  \ by AIC and selects the best k `[CAFE_SELECT_K]`.\n* Re-runs CAFE5 at the best\
-  \ k with Poisson birth-death (`-p`) `[CAFE_RUN_BEST]`.\n* Compares uniform vs Poisson\
-  \ model at the best k by likelihood, selects the winner `[CAFE_MODEL_COMPARE]`.\n\
-  * Plots gene family expansions and contractions for the best model `[CAFE_PLOT]`.\n\
-  \n### Optional \u2014 GO enrichment (`--run_eggnog` or `--predownloaded_gofiles`)\n\
-  \n* GO annotation can be run in two ways:\n- **Run EggNOG-mapper** (`--run_eggnog`):\
-  \ assigns GO terms from scratch using the EggNOG database (~45 GB). \n  Provide\
-  \ `--eggnog_data_dir` to reuse a pre-downloaded copy and avoid re-downloading on\
-  \ every run.\n- **Supply your own GO files** (`--predownloaded_gofiles`): if you\
-  \ already have gene-to-GO mappings, \n  point to a directory of `{species_id}.go.txt`\
+  \ ideally up to around 30). For more than about 100 species, give a core \nset with\
+  \ `--orthofinder_core` (see [Many species](#many-species-orthofinder-coreassign-optional)).\n\
+  \n## Overview\n\nThe steps below follow the map, top to bottom, with each step's\
+  \ module in brackets. Grey lines \nand circles on the map are optional. Click the\
+  \ map to enlarge it, or see it \n[in two columns](https://github.com/Eco-Flow/excon/blob/main/docs/images/excon_pipeline_2_columns.svg).\n\
+  \n<a href=\"docs/images/excon_pipeline.svg\"><img width=\"398\" alt=\"The steps\
+  \ of the excon pipeline, top to bottom\" src=\"https://raw.githubusercontent.com/Eco-Flow/excon/main/docs/images/excon_pipeline.svg\"\
+  \ align=\"right\" /></a>\n\n### Preparing the genomes\n\n* Downloads genome and\
+  \ annotation files from NCBI `[NCBIGENOMEDOWNLOAD]`, or you provide your own.\n\
+  * Unzips the files, if necessary `[GUNZIP]`.\n* Sanitises GFF annotations and keeps\
+  \ the longest isoform of each gene `[AGAT_SPKEEPLONGESTISOFORM]`.\n* Gets the protein\
+  \ sequences `[GFFREAD]`.\n* Or starts from proteomes you provide, one protein per\
+  \ gene `[PREPARE_PROTEINS]` (see `--input_proteins`).\n* Names each protein after\
+  \ its gene, and deals with premature stop codons `[RENAME_FASTA]` (see `--internal_stop_action`).\n\
+  \n### Quality control (optional, `--stats`)\n\n* `[AGAT_SPSTATISTICS]`: Gene, exon,\
+  \ and intron statistics.\n* `[QUAST]`: Assembly contiguity statistics (N50 etc).\n\
+  * `[BUSCO_BUSCO]`: Completeness of the gene set compared to the genes expected.\n\
+  \n### Functional annotation (optional, `--run_eggnog` or `--predownloaded_gofiles`)\n\
+  \nGO enrichment needs GO terms for the genes, which can come from either of:\n-\
+  \ **Run EggNOG-mapper** (`--run_eggnog`): assigns GO terms from scratch using the\
+  \ EggNOG database (~45 GB). \n  Provide `--eggnog_data_dir` to reuse a pre-downloaded\
+  \ copy and avoid re-downloading on every run.\n- **Supply your own GO files** (`--predownloaded_gofiles`):\
+  \ if you already have gene-to-GO mappings, \n  point to a directory of `{species_id}.go.txt`\
   \ files and skip EggNOG entirely (see [Parameters](#go-annotation-optional) below).\n\
-  * Optionally downloads the EggNOG-mapper database `[EGGNOG_DOWNLOAD]`. Default is\
-  \ on, unless you provide it.\n* Optionally assigns GO terms to genes using EggNOG-mapper\
-  \ `[EGGNOGMAPPER]`, or reads GO terms from user-supplied files.\n* Optionally prepares\
-  \ GO gene lists from the best CAFE model results `[CAFE_GO_PREP]`.\n* Optionally\
-  \ runs GO enrichment in parallel, one job per species/node \n  and direction (expansion/contraction)\
-  \ `[CAFE_GO_RUN]`.\n\n### Optional \u2014 chromosome GO enrichment (`--chromo_go`,\
-  \ requires GO annotation)\n\n* Optionally plots GO enrichment of genes by chromosome\
-  \ `[CHROMO_GO]`.\n* Optionally summarizes GO enrichment by chromosome `[SUMMARIZE_CHROMO_GO]`,\
-  \ plotting the\n  `--chromo_go_max_chroms` (default 15) most significant chromosomes/scaffolds\
-  \ \u2014 the full\n  per-chromosome results are always written to the CSV outputs\
-  \ regardless of this cap.\n\n### Optional \u2014 genome quality statistics (`--stats`)\n\
-  \n* Optionally describes genome assembly and annotation:\n  - `[BUSCO_BUSCO]`: Completeness\
-  \ of the genome compared to expected gene set.\n  - `[QUAST]`: Assembly contiguity\
-  \ statistics (N50 etc).\n  - `[AGAT_SPSTATISTICS]`: Gene, exon, and intron statistics.\n\
-  \n## Installation\n\nNextflow pipelines require a few prerequisites. There is further\
-  \ documentation on the nf-core webpage [here](https://nf-co.re/docs/usage/installation),\
-  \ about how to install Nextflow.\n\n### Prerequisites\n\n- [Docker](https://docs.docker.com/engine/install/)\
+  \nKEGG enrichment, orthogroup descriptions and the transposable-element filter use\
+  \ EggNOG-mapper's \nother annotations, so they need `--run_eggnog`.\n\n* Downloads\
+  \ the EggNOG-mapper database, unless you provide it `[EGGNOG_DOWNLOAD]`.\n* Annotates\
+  \ the proteins with descriptions, Pfam domains, KEGG pathways and GO terms `[EGGNOGMAPPER]`.\n\
+  * Extracts the GO terms of each gene `[EGGNOG_TO_GO]`.\n\n### Orthogroups\n\n* Searches\
+  \ all proteins against each other `[ORTHOFINDER_BLAST]`, then builds the orthogroups\
+  \ and a species tree `[ORTHOFINDER_PHYLO]`, with OrthoFinder 3.\n* For many species,\
+  \ does this for a core set only, and assigns the others to its orthogroups `[ORTHOFINDER_ASSIGN]`\
+  \ (see `--orthofinder_core`).\n* Or runs OrthoFinder 2.5.5 instead `[ORTHOFINDER_V2]`\
+  \ (see `--orthofinder_v2`).\n* Or skips this step, with a pre-computed tree and\
+  \ orthogroups (see `--input_tree` / `--input_orthogroups`) or earlier OrthoFinder\
+  \ results (see `--orthofinder_results`).\n* With `--run_eggnog`, describes each\
+  \ orthogroup from its genes' annotations `[OG_ANNOTATION_SUMMARY]`.\n* Optionally\
+  \ tests the genes on each chromosome for GO enrichment `[CHROMO_GO]` (see `--chromo_go`;\
+  \ needs GO terms), \n  and summarizes the results `[SUMMARIZE_CHROMO_GO]`, plotting\
+  \ the `--chromo_go_max_chroms` (default 15) most significant \n  chromosomes/scaffolds\
+  \ \u2014 the full per-chromosome results are always written to the CSV outputs regardless\
+  \ of this cap.\n\n### Species tree\n\n* Uses OrthoFinder's species tree, or optionally\
+  \ infers one with IQ-TREE2 from a concatenated single-copy orthogroup alignment\
+  \ `[EXTRACT_SINGLE_COPY]`, `[ALIGN_SINGLE_COPY]`, `[CONCAT_SINGLE_COPY]`, `[IQTREE]`,\
+  \ `[ROOT_TREE]` (see `--iqtree_species_tree`).\n* Rescales its branch lengths `[RESCALE_TREE]`,\
+  \ which leaves CAFE's \u03BB without a time unit. \n  Or, if you supply node ages,\
+  \ time-calibrates it, so \u03BB is per million years, with `ape::chronos` `[DATE_TREE]`\
+  \ or IQ-TREE's LSD2 (subworkflow `[LSD2_DATING]`: `[LSD2_PREPARE]`, `[DATE_TREE_LSD2]`,\
+  \ `[LSD2_CHECK]`) (see `--tree_calibrations`, `--dating_method`).\n* Optionally\
+  \ keeps only one clade, or chosen species, to study gains and losses within it `[PRUNE_TREE]`\
+  \ (see `--cafe_clade` / `--cafe_species`).\n\n### CAFE\n\n* Optionally removes transposable-element\
+  \ families, found by their eggNOG annotations `[TE_FAMILY_FILTER]` (see `--cafe_te_filter`).\n\
+  * Counts the genes in each family, makes the tree ultrametric if it isn't already,\
+  \ and estimates the error model `[CAFE_PREP]`. \u03BB, \u03B1 and the error model\
+  \ can also be reused from an earlier run (see `--cafe_fixed_lambda`, `--cafe_fixed_alpha`,\
+  \ `--cafe_error_model`).\n* Runs CAFE5 with k=1 to k=`cafe_max_k` (default 6) rate\
+  \ categories in parallel `[CAFE_RUN_K]`.\n* Compares all k runs by AIC and selects\
+  \ the best k `[CAFE_SELECT_K]`.\n* Re-runs CAFE5 at the best k with a Poisson root\
+  \ size distribution (`-p`) `[CAFE_RUN_BEST]`.\n* Compares uniform vs Poisson root\
+  \ at the best k by AIC, selects the winner `[CAFE_MODEL_COMPARE]`, and tabulates\
+  \ the fitted parameters of every model compared `[CAFE_MODEL_PARAMETERS]`.\n* Splits\
+  \ off the families too large for the main model `[CAFE_LARGE_FAMILY_COUNTS]`, fits\
+  \ them one at a time, with \u03BB fixed to the main estimate `[CAFE_RUN_LARGE]`,\
+  \ and merges the results `[MERGE_CAFE_LARGE_RESULTS]` (see `--cafe_large_mode`,\
+  \ `--cafe_max_copies`).\n* Optionally fits the families absent at the root, which\
+  \ the main model leaves out, in a separate `-z` sensitivity run `[CAFE_RUN_ZERO_ROOT]`\
+  \ (see `--cafe_zero_root`).\n* Records what became of every gene family: modelled,\
+  \ filtered out and why, or dropped `[CAFE_FAMILY_STATUS]`.\n* Lists the families\
+  \ that changed significantly on each branch `[CAFE_SIG_FAMILIES]`.\n* Optionally\
+  \ tests them for KEGG pathway enrichment `[CAFE_KEGG_ENRICHMENT]` (see `--cafe_kegg`).\n\
+  * Plots gene family expansions and contractions for the best model `[CAFE_PLOT]`.\n\
+  * If there are GO terms, prepares the gene lists `[CAFE_GO_PREP]`, tests them for\
+  \ GO enrichment in parallel, one job per \n  species/node and direction (expansion/contraction)\
+  \ `[CAFE_GO_RUN]`, and plots the results `[PLOT_CAFE_GO]`.\n\n## Installation\n\n\
+  Nextflow pipelines require a few prerequisites. There is further documentation on\
+  \ the nf-core webpage [here](https://nf-co.re/docs/usage/installation), about how\
+  \ to install Nextflow.\n\n### Prerequisites\n\n- [Docker](https://docs.docker.com/engine/install/)\
   \ or [Singularity](https://docs.sylabs.io/guides/3.11/admin-guide/installation.html).\n\
   - [Java](https://www.java.com/en/download/help/download_options.html) and [openJDK](https://openjdk.org/install/)\
   \ >= 8 (**Please Note:** When installing Java versions are `1.VERSION` so `Java\
@@ -195,15 +222,25 @@
   \ its taxonomic group, so fewer at once can be faster on a laptop; raise it on a\
   \ cluster | `10` |\n| `--forks` | Cap on how many tasks of each process run in parallel\
   \ | `null` (unlimited) |\n| `--publish_dir_mode` | How results are placed in `--outdir`:\
-  \ `copy`, `symlink`, `link`, \u2026 | `copy` |\n| `--clean` | Delete work directories\
-  \ when the pipeline completes | `false` |\n\n### Quality statistics (optional)\n\
-  \n| Parameter | Description | Default |\n|-----------|-------------|---------|\n\
-  | `--stats` | Run BUSCO, QUAST and AGAT statistics on genomes | `null` |\n| `--busco_lineage`\
-  \ | BUSCO lineage database (e.g. `insecta_odb10`) | `null` |\n| `--busco_mode` |\
-  \ BUSCO mode (`genome`, `proteins`, `transcriptome`) | `null` |\n| `--busco_lineages_path`\
-  \ | Path to local BUSCO lineage databases | `null` |\n| `--busco_config` | Path\
-  \ to BUSCO config file | `null` |\n\n### Internal stop codons (optional)\n\n`RENAME_FASTA`\
-  \ translates each species' CDS to protein and writes `results/proteomes/<species>.clean.fasta`,\n\
+  \ `copy`, `symlink`, `link`, \u2026 | `copy` |\n| `--save_orthofinder_full` | Publish\
+  \ everything OrthoFinder writes, and its sequence search (`orthofinder_blast/`).\
+  \ Without it, `orthofinder_cafe/` has only the orthogroup tables, summary statistics\
+  \ and species trees: not the gene trees, alignments, per-orthogroup sequences, pairwise\
+  \ orthologs or `WorkingDirectory/`, which can be thousands of files and several\
+  \ GB. Needed for `--orthofinder_blast_results`, and for `--orthofinder_msa_dir`/`--orthofinder_genetree_dir`\
+  \ in a later run | `false` |\n| `--save_intermediates` | Also publish intermediate\
+  \ files: genome downloads (`ncbigenomedownload/`), GFFREAD proteins (`gffread/`),\
+  \ AGAT's longest-isoform GFFs, the GO input lists (`go_inputs/`), eggNOG's hits\
+  \ and seed orthologs, `CAFE_PREP`'s copies of its inputs, and BUSCO's and QUAST's\
+  \ run folders | `false` |\n| `--clean` | Delete work directories when the pipeline\
+  \ completes | `false` |\n\n### Quality statistics (optional)\n\n| Parameter | Description\
+  \ | Default |\n|-----------|-------------|---------|\n| `--stats` | Run BUSCO, QUAST\
+  \ and AGAT statistics on genomes | `null` |\n| `--busco_lineage` | BUSCO lineage\
+  \ database (e.g. `insecta_odb10`) | `null` |\n| `--busco_mode` | BUSCO mode (`genome`,\
+  \ `proteins`, `transcriptome`) | `null` |\n| `--busco_lineages_path` | Path to local\
+  \ BUSCO lineage databases | `null` |\n| `--busco_config` | Path to BUSCO config\
+  \ file | `null` |\n\n### Internal stop codons (optional)\n\n`RENAME_FASTA` translates\
+  \ each species' CDS to protein and writes `results/proteomes/<species>.clean.fasta`,\n\
   the input OrthoFinder actually receives. `GFFREAD` is run with `-S`, so gffread\
   \ marks every stop\ncodon it translates with `*` (its own default is `.`, which\
   \ this pipeline's detection can't see \u2014\nwithout `-S` a premature stop would\
@@ -249,49 +286,94 @@
   \ `drop` if you want counts free of any fabricated or\ntruncated sequence at all,\
   \ and can accept the corresponding risk of losing real genes to\nannotation noise.\n\
   \n### OrthoFinder options (optional)\n\n| Parameter | Description | Default |\n\
-  |-----------|-------------|---------|\n| `--orthofinder_v2` | Use OrthoFinder v2.5.5\
-  \ instead of v3.1.4. v2 produces Hierarchical Orthogroups (`N0.tsv`) which have\
-  \ lower copy-number variance and are better suited to CAFE5. v3 produces flat orthogroups\
-  \ (`Orthogroups.tsv`). Recommended for large datasets (>30 species) or when CAFE5\
-  \ fails to converge. | `false` |\n| `--orthofinder_method` | Gene tree inference\
-  \ method: `msa` or `dendroblast` | `msa` |\n| `--orthofinder_search` | Sequence\
-  \ search program: `diamond`, `blast`, or `mmseqs2` | `diamond` |\n| `--orthofinder_msa_prog`\
-  \ | MSA program (requires `--orthofinder_method msa`): `mafft` or `muscle` | `mafft`\
-  \ |\n| `--orthofinder_tree` | Tree inference method (requires `--orthofinder_method\
-  \ msa`): `fasttree`, `raxml`, `raxml-ng`, or `iqtree` | `fasttree` |\n| `--orthofinder_blast_results`\
+  |-----------|-------------|---------|\n| `--orthofinder_core` | File of core species,\
+  \ one per line, named as in the sample sheets. OrthoFinder runs on these only, and\
+  \ the other species are assigned to their orthogroups. For more than about 100 species;\
+  \ see [Many species: OrthoFinder core/assign](#many-species-orthofinder-coreassign-optional)\
+  \ | `null` |\n| `--orthofinder_v2` | Use OrthoFinder v2.5.5 instead of v3.2, as\
+  \ a fallback if an OrthoFinder 3 run fails or stalls. For many species, use `--orthofinder_core`\
+  \ instead: 2.5.5 also compares every species with every other | `false` |\n| `--orthofinder_method`\
+  \ | Gene tree inference method (`-M`): `msa` or `dendroblast` | `msa` (OrthoFinder\
+  \ 3.2); `dendroblast` with `--orthofinder_v2` |\n| `--orthofinder_search` | Sequence\
+  \ search program (`-S`): `diamond`, `diamond_ultra_sens`, `blast` or `mmseqs`. DIAMOND\
+  \ is much faster than BLAST | `diamond` |\n| `--orthofinder_msa_prog` | MSA program\
+  \ (`-A`, with `-M msa`): `famsa`, `mafft` or `muscle`; with `--orthofinder_v2`,\
+  \ `mafft` or `muscle` | `famsa` (OrthoFinder 3.2); `mafft` with `--orthofinder_v2`\
+  \ |\n| `--orthofinder_tree` | Gene tree program (`-T`, with `-M msa`): `fasttree`,\
+  \ `fasttree_fastest`, `raxml` or `iqtree3`; with `--orthofinder_v2`, `fasttree`,\
+  \ `raxml`, `raxml-ng` or `iqtree` | `fasttree` |\n| `--orthofinder_blast_results`\
   \ | Path to a blast `WorkingDirectory` from a previous `ORTHOFINDER_BLAST` run (published\
-  \ to `results/orthofinder_blast/`). Skips the DIAMOND search and runs only orthogroup\
-  \ inference and phylogeny \u2014 useful for resuming after a failed phylogeny stage\
-  \ or retrying with different tree options | `null` |\n\n> **Note:** `-A` and `-T`\
-  \ are only valid when `-M msa` is set. If you set `--orthofinder_msa_prog` or `--orthofinder_tree`\
-  \ without `--orthofinder_method msa`, OrthoFinder will error.\n\n> **OrthoFinder\
-  \ 3's 200-second stall timer.** OrthoFinder 3.1.3\u20133.1.5 stop with\n> `ERROR:\
-  \ Stalled for 200.0s` when 200 seconds pass without any species finishing its\n\
-  > initial processing, even though the work is still going. That happens with large\
-  \ genomes, and\n> no OrthoFinder option changes it ([davidemms/OrthoFinder#1024](https://github.com/davidemms/OrthoFinder/issues/1024)).\n\
-  > The timer is set in `orthogroups/gathering.py` (`DoOrthogroups`), which hands\
-  \ it on to\n> `utils/parallel_task_manager.py` (`ManageQueueNew`). excon's `ORTHOFINDER_PHYLO`\
-  \ raises it\n> to 3,600 seconds before OrthoFinder starts, so the pipeline's own\
-  \ OrthoFinder 3.1.4 run is\n> not affected. Running OrthoFinder 3 yourself, or in\
-  \ another pipeline, it is. If an\n> OrthoFinder 3 run still fails or stalls, `--orthofinder_v2`\
-  \ runs OrthoFinder 2.5.5\n> instead, which has no such timer. (The OrthoFinder 3.1.4\
-  \ that excon uses has no\n> `--old-version` option to fall back from within OrthoFinder\
-  \ 3.)\n\n### Species tree with IQ-TREE2 (optional)\n\nBy default the species tree\
-  \ passed to CAFE5 is the one OrthoFinder infers itself (STAG/STRIDE\nover per-orthogroup\
-  \ gene trees, built with FastTree unless `--orthofinder_tree` says otherwise).\n\
-  `--iqtree_species_tree` replaces that with a supermatrix maximum-likelihood tree,\
-  \ which is the\nmore standard approach for a published species phylogeny:\n\n1.\
-  \ `[EXTRACT_SINGLE_COPY]` writes one FASTA per strictly single-copy, complete orthogroup,\n\
-  \   taking each sequence from the proteome of the species named in `Orthogroups.tsv`.\n\
-  2. `[ALIGN_SINGLE_COPY]` aligns each of those orthogroups with MAFFT.\n3. `[CONCAT_SINGLE_COPY]`\
-  \ concatenates them into one supermatrix, writing a partition file\n   with one\
-  \ partition per orthogroup.\n4. `[IQTREE_SPECIES_TREE]` runs IQ-TREE2 on that supermatrix\
-  \ under the edge-proportional\n   partition model (`-spp partitions.txt`) with per-partition\
-  \ model selection (`-m MFP`),\n   1000 ultrafast bootstrap and 1000 SH-aLRT replicates.\n\
-  5. `[ROOT_TREE]` roots the result, because IQ-TREE2 returns an unrooted tree and\
-  \ CAFE5 requires\n   a rooted one.\n\nThe rooted tree then feeds the normal `RESCALE_TREE`\
-  \ \u2192 `CAFE_PREP` path, so `--tree_scale_factor`\nand the rest of the CAFE options\
-  \ behave exactly as before.\n\n| Parameter | Description | Default |\n|-----------|-------------|---------|\n\
+  \ to `results/orthofinder_blast/` with `--save_orthofinder_full`). Skips the sequence\
+  \ search and runs only orthogroup inference and phylogeny \u2014 useful for resuming\
+  \ after a failed phylogeny stage or retrying with different tree options | `null`\
+  \ |\n\n> **Note:** `-A` and `-T` only work with `-M msa`. OrthoFinder stops with\
+  \ an error if `--orthofinder_msa_prog` or `--orthofinder_tree` is combined with\
+  \ `--orthofinder_method dendroblast`. With `--orthofinder_v2` they also need `--orthofinder_method\
+  \ msa`, since OrthoFinder 2.5.5 defaults to DendroBLAST.\n\n> **OrthoFinder 3's\
+  \ 200-second stall timer.** OrthoFinder 3.1.3\u20133.2 stop with\n> `ERROR: Stalled\
+  \ for 200.0s` when 200 seconds pass without any species finishing its\n> initial\
+  \ processing, even though the work is still going. That happens with large genomes,\
+  \ and\n> no OrthoFinder option changes it ([davidemms/OrthoFinder#1024](https://github.com/davidemms/OrthoFinder/issues/1024)).\n\
+  > The timer is the last default argument of `mcl_orthogroups/infer_orthogroups.py`\n\
+  > (`do_orthogroups`) in 3.2, and of `orthogroups/gathering.py` (`DoOrthogroups`)\
+  \ in 3.1.x.\n> excon's `ORTHOFINDER_PHYLO` raises it to 3,600 seconds before OrthoFinder\
+  \ starts, and stops\n> if that didn't take, so the pipeline's own OrthoFinder 3.2\
+  \ run is not affected. Running\n> OrthoFinder 3 yourself, or in another pipeline,\
+  \ it is. If an OrthoFinder 3 run still fails or\n> stalls, `--orthofinder_v2` runs\
+  \ OrthoFinder 2.5.5 instead, which has no such timer.\n\n### Many species: OrthoFinder\
+  \ core/assign (optional)\n\nOrthoFinder compares every species with every other,\
+  \ so its run time grows with the square of\nthe number of species: about 10,000\
+  \ searches for 100 species, about 1,000,000 for 1,000. For more\nthan about 100\
+  \ species, [OrthoFinder recommends](https://orthofinder.github.io/OrthoFinder/faq)\n\
+  running it on a core set and assigning the others to the core's orthogroups. excon\
+  \ warns when\nthere are more than 100 species and no core set.\n\n`--orthofinder_core`\
+  \ takes a file of core species, one per line (lines starting with `#` are\nignored),\
+  \ named as in the first column of `--input` / `--input_proteins`:\n\n```bash\nnextflow\
+  \ run main.nf \\\n  --input input.csv \\\n  --orthofinder_core core_species.txt\
+  \ \\\n  -profile singularity\n```\n\n1. `[ORTHOFINDER_BLAST]` and `[ORTHOFINDER_PHYLO]`\
+  \ run OrthoFinder on the core species only.\n2. `[ORTHOFINDER_ASSIGN]` runs `orthofinder\
+  \ --assign` with every other species: it adds their genes\n   to the core orthogroups\
+  \ from profiles of them (SHOOT), without an all-against-all search, and\n   clusters\
+  \ the genes that fit none with the standard workflow. The species tree, of all species,\n\
+  \   comes from ASTRAL-Pro over the gene trees.\n3. CAFE and everything after it\
+  \ use the combined results, as without the option.\n\n**Choosing the core.** OrthoFinder\
+  \ recommends about 64 core species for more than 100 species\n(16 for fewer), covering\
+  \ the phylogenetic diversity of the whole set: a core from one clade gives\nless\
+  \ accurate orthogroups and a longer run. Include an outgroup if you have one.\n\n\
+  **What to expect.** On the 10 *Chlamydia* species of `-profile test`, with 6 as\
+  \ the core, both the\ngene counts and the species tree had all 10 species, the tree\
+  \ had the same topology as a full run,\nand 92% of orthogroups were identical; each\
+  \ species' genes in orthogroups were within 4 of the full\nrun's. CAFE results therefore\
+  \ differ a little from a full OrthoFinder run. The time saved grows with\nthe number\
+  \ of species; with 10 there is none.\n\nNotes:\n- The core results are published\
+  \ to `results/orthofinder_cafe/ortho_cafe/`, and the results for all\n  species\
+  \ to `results/orthofinder_cafe/ortho_cafe_assign/`. Use the latter with `--orthofinder_results`.\n\
+  - `--orthofinder_msa_prog` and `--orthofinder_tree` apply to both steps. When unset,\
+  \ the assign step\n  uses FAMSA and `FastTree -fastest`, OrthoFinder's choice for\
+  \ `--assign`, to use less memory.\n- It needs OrthoFinder 3 and its alignments,\
+  \ so it can't be combined with `--orthofinder_v2` or\n  `--orthofinder_method dendroblast`.\
+  \ Nor with `--orthofinder_results`, `--orthofinder_blast_results`\n  or `--input_tree`\
+  \ / `--input_orthogroups`, which skip OrthoFinder.\n- The core needs at least 3\
+  \ species, and at least one species must be left to assign.\n\n### Species tree\
+  \ with IQ-TREE2 (optional)\n\nBy default the species tree passed to CAFE5 is the\
+  \ one OrthoFinder infers and roots itself.\nOrthoFinder 3.2 builds it from a concatenated\
+  \ alignment of single-copy orthogroups (with `-M msa`,\nits default); OrthoFinder\
+  \ 2.5.5 (`--orthofinder_v2`) uses STAG over the per-orthogroup gene trees.\nWith\
+  \ `--orthofinder_core`, the tree of all species comes from ASTRAL-Pro over the gene\
+  \ trees.\n`--iqtree_species_tree` replaces that with a supermatrix maximum-likelihood\
+  \ tree, which is the\nmore standard approach for a published species phylogeny:\n\
+  \n1. `[EXTRACT_SINGLE_COPY]` writes one FASTA per strictly single-copy, complete\
+  \ orthogroup,\n   taking each sequence from the proteome of the species named in\
+  \ `Orthogroups.tsv`.\n2. `[ALIGN_SINGLE_COPY]` aligns each of those orthogroups\
+  \ with MAFFT.\n3. `[CONCAT_SINGLE_COPY]` concatenates them into one supermatrix,\
+  \ writing a partition file\n   with one partition per orthogroup.\n4. `[IQTREE_SPECIES_TREE]`\
+  \ runs IQ-TREE2 on that supermatrix under the edge-proportional\n   partition model\
+  \ (`-spp partitions.txt`) with per-partition model selection (`-m MFP`),\n   1000\
+  \ ultrafast bootstrap and 1000 SH-aLRT replicates.\n5. `[ROOT_TREE]` roots the result,\
+  \ because IQ-TREE2 returns an unrooted tree and CAFE5 requires\n   a rooted one.\n\
+  \nThe rooted tree then feeds the normal `RESCALE_TREE` \u2192 `CAFE_PREP` path,\
+  \ so `--tree_scale_factor`\nand the rest of the CAFE options behave exactly as before.\n\
+  \n| Parameter | Description | Default |\n|-----------|-------------|---------|\n\
   | `--iqtree_species_tree` | Infer the species tree with IQ-TREE2 from a concatenated\
   \ single-copy orthogroup alignment instead of using the OrthoFinder tree. Works\
   \ with any `--orthofinder_method`. | `false` |\n| `--iqtree_outgroup` | Comma-separated\
@@ -320,19 +402,21 @@
   \ values |\n| `iqtree/species_tree.iqtree` | IQ-TREE2 report, including the model\
   \ chosen per partition |\n| `supermatrix/supermatrix.faa` | Concatenated alignment\
   \ |\n| `supermatrix/partitions.txt` | Partition boundaries, one per orthogroup |\n\
-  \n> **No particular `--orthofinder_method` is needed.** The single-copy orthogroups\
-  \ are aligned\n> by the pipeline itself, so this works with OrthoFinder's default\
-  \ (DendroBLAST) mode as well\n> as `-M msa`. The default is considerably faster,\
-  \ since `-M msa` aligns *every* orthogroup and\n> builds a gene tree for each, while\
-  \ only the single-copy ones are needed here.\n> `--iqtree_species_tree` cannot be\
-  \ combined with `--input_tree`/`--input_orthogroups`, since\n> those skip OrthoFinder\
-  \ entirely.\n\n### Reusing a finished run\n\n`--orthofinder_results` points at the\
-  \ results directory of a completed OrthoFinder run, so it\nis not repeated and the\
-  \ orthogroup/HOG identifiers are preserved exactly. The gene-count table\nis picked\
-  \ up automatically \u2014 `Phylogenetic_Hierarchical_Orthogroups/N0.tsv` if present\
-  \ (an\nOrthoFinder v2 run), otherwise `Orthogroups/Orthogroups.tsv` (v3, where N0.tsv\
-  \ was folded into\nit as of v3.1.0 \u2014 see the \"Skipping OrthoFinder\" note\
-  \ below for why). Pass `--input_orthogroups`\nalongside `--orthofinder_results`\
+  | `supermatrix/supermatrix_warning.txt` | Only if some species have identical sequences\
+  \ in the supermatrix: which ones, and what to do (see below) |\n\n> **No particular\
+  \ `--orthofinder_method` is needed.** The single-copy orthogroups are aligned\n\
+  > by the pipeline itself, so this works with `--orthofinder_method dendroblast`\
+  \ as well as with\n> `-M msa` (OrthoFinder 3.2's default). DendroBLAST is considerably\
+  \ faster, since `-M msa` aligns\n> *every* orthogroup and builds a gene tree for\
+  \ each, while only the single-copy ones are needed here.\n> `--iqtree_species_tree`\
+  \ cannot be combined with `--input_tree`/`--input_orthogroups`, since\n> those skip\
+  \ OrthoFinder entirely.\n\n### Reusing a finished run\n\n`--orthofinder_results`\
+  \ points at the results directory of a completed OrthoFinder run, so it\nis not\
+  \ repeated and the orthogroup/HOG identifiers are preserved exactly. The gene-count\
+  \ table\nis picked up automatically \u2014 `Phylogenetic_Hierarchical_Orthogroups/N0.tsv`\
+  \ if present (an\nOrthoFinder v2 run), otherwise `Orthogroups/Orthogroups.tsv` (v3,\
+  \ where N0.tsv was folded into\nit as of v3.1.0 \u2014 see the \"Skipping OrthoFinder\"\
+  \ note below for why). Pass `--input_orthogroups`\nalongside `--orthofinder_results`\
   \ to override this and pin a specific file instead. With\n`--iqtree_species_tree`\
   \ it also needs `--proteome_dir`, holding the proteomes those gene IDs\nrefer to\
   \ (`results/proteomes/`, written by `RENAME_FASTA`). Add `--skip_cafe` to build\
@@ -343,45 +427,57 @@
   \ two scripts\nin `bin/` rebuild the proteomes from published output. Both reproduce\
   \ the originals exactly:\n\n| script | needs | use when |\n|--------|-------|----------|\n\
   | `proteomes_from_orthofinder.py -r <orthofinder results> -o proteomes` | the OrthoFinder\
-  \ `WorkingDirectory/` | preferred \u2014 these are the exact sequences OrthoFinder\
-  \ was given |\n| `rename_fasta_standalone.py -f results/gffread -g results/agat\
-  \ -o proteomes` | published GFFREAD + AGAT output | the OrthoFinder directory is\
-  \ incomplete |\n\n> **Give `IQTREE_SPECIES_TREE` plenty of memory on a scheduler.**\
-  \ IQ-TREE rejects its own\n> `-mem` flag when a partition model is in use, so the\
-  \ pipeline cannot cap its memory and\n> IQ-TREE will use what it needs. On SGE/SLURM,\
-  \ request generously (the `withName` block sets\n> 8 CPUs / 16 GB by default, which\
-  \ a large supermatrix will outgrow) or the scheduler will\n> kill the job.\n\n>\
-  \ **Per-partition model selection dominates the runtime.** `-m MFP` fits every candidate\n\
-  > amino-acid model to every partition independently, so a few hundred orthogroups\
-  \ means tens of\n> thousands of model fits before tree search even starts. If that\
-  \ is too slow, narrow the\n> candidate set with `--iqtree_args '-mset LG,WAG,JTT'`,\
-  \ or skip selection entirely with\n> `--iqtree_partition_model LG+F+G4`. Note IQ-TREE\
-  \ rejects `-m <model>` alongside a partition\n> file, so the fixed model must go\
-  \ in the partition file via that parameter.\n\n> **Only orthogroups present exactly\
-  \ once in every species are used.** With many species, or\n> with fragmented annotations,\
-  \ this set can get small \u2014 `CONCAT_SINGLE_COPY` reports how many\n> orthogroups\
-  \ it kept and why the rest were dropped, so check that count in the log.\n\n> **A\
-  \ better tree is not automatically a correctly placed taxon.** Supermatrix ML concatenation\n\
-  > is exactly the setting where incomplete lineage sorting and gene-tree conflict\
-  \ can produce a\n> strongly supported but wrong branch. If a specific node is in\
-  \ question, check gene concordance\n> factors (`--iqtree_args '--gcf ...'`) or compare\
-  \ against a coalescent method, rather than\n> assuming the ML tree settles it.\n\
-  \n### Analysing one clade at a time (optional)\n\nIncluding distantly related outgroups\
-  \ is often good for orthology inference but bad for CAFE5:\nfamilies absent from\
-  \ the outgroups are empty at the analysis root, and CAFE5 discards those \u2014\n\
-  which tends to remove exactly the lineage-specific families of interest (odorant\
-  \ receptors,\nP450s and so on). Running CAFE on a clade at a time avoids that, without\
-  \ re-running OrthoFinder\nand without changing orthogroup identifiers.\n\n| Parameter\
-  \ | Description | Default |\n|-----------|-------------|---------|\n| `--cafe_clade`\
-  \ | Two or more tip names; everything descended from their most recent common ancestor\
-  \ is analysed, e.g. `Drosophila_yakuba,Drosophila_santomea` | `null` |\n| `--cafe_species`\
-  \ | An explicit set of tips instead: a comma-separated list, or a path to a file\
-  \ with one name per line | `null` |\n\nGive one or the other, not both. The species\
-  \ tree is pruned to the selection and `cafe_prep.R`\nsubsets the gene-count table\
-  \ to match, so the same OrthoFinder output can be analysed clade by\nclade by changing\
-  \ one option:\n\n```bash\n# same inputs, one clade per run\nnextflow run main.nf\
-  \ --input_tree species_tree.nwk --input_orthogroups N0.tsv \\\n  --tree_calibrations\
-  \ calibrations.tsv \\\n  --cafe_clade \"Drosophila_yakuba,Drosophila_simulans\"\
+  \ `WorkingDirectory/` (published with `--save_orthofinder_full`, and by versions\
+  \ before v2.7.0) | preferred \u2014 these are the exact sequences OrthoFinder was\
+  \ given |\n| `rename_fasta_standalone.py -f results/gffread -g results/agat -o proteomes`\
+  \ | published GFFREAD + AGAT output (with `--save_intermediates`, and before v2.7.0)\
+  \ | the OrthoFinder directory is incomplete |\n\n> **Give `IQTREE_SPECIES_TREE`\
+  \ plenty of memory on a scheduler.** IQ-TREE rejects its own\n> `-mem` flag when\
+  \ a partition model is in use, so the pipeline cannot cap its memory and\n> IQ-TREE\
+  \ will use what it needs. On SGE/SLURM, request generously (the `withName` block\
+  \ sets\n> 8 CPUs / 16 GB by default, which a large supermatrix will outgrow) or\
+  \ the scheduler will\n> kill the job.\n\n> **Per-partition model selection dominates\
+  \ the runtime.** `-m MFP` fits every candidate\n> amino-acid model to every partition\
+  \ independently, so a few hundred orthogroups means tens of\n> thousands of model\
+  \ fits before tree search even starts. If that is too slow, narrow the\n> candidate\
+  \ set with `--iqtree_args '-mset LG,WAG,JTT'`, or skip selection entirely with\n\
+  > `--iqtree_partition_model LG+F+G4`. Note IQ-TREE rejects `-m <model>` alongside\
+  \ a partition\n> file, so the fixed model must go in the partition file via that\
+  \ parameter.\n\n> **With many species, few orthogroups may qualify.** By default\
+  \ only orthogroups present exactly\n> once in every species are used, and with a\
+  \ few hundred species, or fragmented annotations,\n> there may be only one or two.\
+  \ `CONCAT_SINGLE_COPY` reports how many orthogroups it kept and why\n> the rest\
+  \ were dropped. If the supermatrix is then too short to tell some species apart,\
+  \ it\n> warns in the log, before IQ-TREE runs, and writes `supermatrix/supermatrix_warning.txt`:\
+  \ IQ-TREE\n> puts species with identical sequences on zero-length branches, which\
+  \ CAFE5 can't use, so\n> `PRUNE_TREE` or `CAFE_PREP` stops if CAFE includes them.\
+  \ The warning names them and gives how\n> many orthogroups lower `--iqtree_min_occupancy`\
+  \ values would give. If none gives at least about\n> 100, use OrthoFinder's species\
+  \ tree instead (leave out `--iqtree_species_tree`). OrthoFinder\n> chooses the orthogroups\
+  \ for its tree itself: with `-M msa` it allows a few species to have\n> several\
+  \ copies and lowers the share of species required until it has at least 100, and\
+  \ with\n> `--orthofinder_core` it uses the gene trees of all orthogroups, multi-copy\
+  \ ones included.\n\n> **A better tree is not automatically a correctly placed taxon.**\
+  \ Supermatrix ML concatenation\n> is exactly the setting where incomplete lineage\
+  \ sorting and gene-tree conflict can produce a\n> strongly supported but wrong branch.\
+  \ If a specific node is in question, check gene concordance\n> factors (`--iqtree_args\
+  \ '--gcf ...'`) or compare against a coalescent method, rather than\n> assuming\
+  \ the ML tree settles it.\n\n### Analysing one clade at a time (optional)\n\nIncluding\
+  \ distantly related outgroups is often good for orthology inference but bad for\
+  \ CAFE5:\nfamilies absent from the outgroups are empty at the analysis root, and\
+  \ CAFE5 discards those \u2014\nwhich tends to remove exactly the lineage-specific\
+  \ families of interest (odorant receptors,\nP450s and so on). Running CAFE on a\
+  \ clade at a time avoids that, without re-running OrthoFinder\nand without changing\
+  \ orthogroup identifiers.\n\n| Parameter | Description | Default |\n|-----------|-------------|---------|\n\
+  | `--cafe_clade` | Two or more tip names; everything descended from their most recent\
+  \ common ancestor is analysed, e.g. `Drosophila_yakuba,Drosophila_santomea` | `null`\
+  \ |\n| `--cafe_species` | An explicit set of tips instead: a comma-separated list,\
+  \ or a path to a file with one name per line | `null` |\n\nGive one or the other,\
+  \ not both. The species tree is pruned to the selection and `cafe_prep.R`\nsubsets\
+  \ the gene-count table to match, so the same OrthoFinder output can be analysed\
+  \ clade by\nclade by changing one option:\n\n```bash\n# same inputs, one clade per\
+  \ run\nnextflow run main.nf --input_tree species_tree.nwk --input_orthogroups N0.tsv\
+  \ \\\n  --tree_calibrations calibrations.tsv \\\n  --cafe_clade \"Drosophila_yakuba,Drosophila_simulans\"\
   \ --outdir clade_a -profile docker\n\nnextflow run main.nf --input_tree species_tree.nwk\
   \ --input_orthogroups N0.tsv \\\n  --tree_calibrations calibrations.tsv \\\n  --cafe_clade\
   \ \"Drosophila_yakuba,Drosophila_santomea\" --outdir clade_b -profile docker\n```\n\
@@ -446,13 +542,37 @@
   \ \u2014\n> `dating_calibrations.tsv` is published to make that easy.\n\n### CAFE\
   \ gene family evolution\n\n| Parameter | Description | Default |\n|-----------|-------------|---------|\n\
   | `--skip_cafe` | Skip CAFE analysis | `null` |\n| `--cafe_max_k` | Maximum number\
-  \ of k rate categories to test (runs k=1 through k=N in parallel) | `6` |\n| `--cafe_max_differential`\
-  \ | Maximum gene count differential (max \u2212 min copies) for CAFE filtering.\
-  \ `CAFE_PREP` retries with this threshold, halving it on each subsequent retry |\
-  \ `50` |\n| `--cafe_filter_first` | Apply that threshold from the **first** attempt\
-  \ rather than only on retries | `false` |\n| `--tree_calibrations` | TSV of node\
-  \ ages used to time-calibrate the species tree with `ape::chronos`, so CAFE5's \u03BB\
-  \ is per million years. See [Time-calibrating the species tree](#time-calibrating-the-species-tree-optional).\
+  \ of k rate categories to test (runs k=1 through k=N in parallel) | `6` |\n| `--cafe_max_copies`\
+  \ | Families with at least this many copies in one species are left out of the main\
+  \ CAFE5 run and fitted by the large-family track instead | `100` |\n| `--cafe_large_mode`\
+  \ | How the large-family track fits them: `fixed` (\u03BB fixed to the main families'\
+  \ estimate, as the CAFE5 tutorial does) or `per_family` (each estimates its own\
+  \ \u03BB, the behaviour before v2.7.0) | `fixed` |\n| `--cafe_te_filter` | Remove\
+  \ gene families made mostly of transposable elements before CAFE5 (before the error\
+  \ model and model selection), using the eggNOG annotations. Needs `--run_eggnog`.\
+  \ See `cafe/te_filter/te_families.tsv` | `false` |\n| `--cafe_te_min_fraction` |\
+  \ Remove a family when at least this fraction of its eggNOG-annotated genes are\
+  \ TEs | `0.5` |\n| `--cafe_te_signatures` | What counts as a TE: Pfam domain patterns,\
+  \ GO terms and description patterns. Copy `assets/te_signatures.tsv`, edit it and\
+  \ pass the copy | `assets/te_signatures.tsv` |\n| `--cafe_fixed_lambda` | Reuse\
+  \ \u03BB from an earlier run (e.g. from its `cafe/model_comparison/cafe_model_parameters.tsv`):\
+  \ fixed in every CAFE5 fit instead of estimated | `null` |\n| `--cafe_fixed_alpha`\
+  \ | Reuse \u03B1: fixed in every fit with k > 1. The k = 1 to `--cafe_max_k` sweep\
+  \ still runs | `null` |\n| `--cafe_error_model` | Reuse an error model file (e.g.\
+  \ an earlier run's `cafe/base/Out_cafe_errormodel/Base_error_model.txt`) instead\
+  \ of estimating one | `null` |\n| `--cafe_poisson` | Reuse the Poisson root mean\
+  \ for the Poisson-root model instead of estimating it | `null` |\n| `--cafe_family_pvalue`\
+  \ | Family-wide p-value cutoff: a family's size must change significantly overall\
+  \ before any branch can be called significant. Passed to CAFE5 as `--pvalue`. |\
+  \ `0.05` |\n| `--cafe_branch_pvalue` | Branch p-value cutoff, applied to families\
+  \ that pass `--cafe_family_pvalue`. Used for the significant-family tables, CAFE\
+  \ GO gene lists and tree figures (before v2.7.0, `--go_cutoff` did this). | `0.05`\
+  \ |\n| `--cafe_max_differential` | Maximum gene count differential (max \u2212 min\
+  \ copies) for CAFE filtering. `CAFE_PREP` retries with this threshold, halving it\
+  \ on each subsequent retry | `50` |\n| `--cafe_filter_first` | Apply that threshold\
+  \ from the **first** attempt rather than only on retries | `false` |\n| `--tree_calibrations`\
+  \ | TSV of node ages used to time-calibrate the species tree with `ape::chronos`,\
+  \ so CAFE5's \u03BB is per million years. See [Time-calibrating the species tree](#time-calibrating-the-species-tree-optional).\
   \ Skips `--tree_scale_factor` and `chronoMPL()`. | `null` |\n| `--dating_method`\
   \ | `chronos` (`ape::chronos`, any species tree) or `lsd2` (IQ-TREE's LSD2; needs\
   \ `--iqtree_species_tree` and at least one exact age) | `chronos` |\n| `--chronos_model`\
@@ -470,15 +590,19 @@
   \ | Treat `--input_tree` as an already time-calibrated, ultrametric tree (branch\
   \ lengths in Myr). Passed to every CAFE5 stage unchanged (no `RESCALE_TREE`, no\
   \ `chronoMPL()`, no rescaling). \u03BB is then per-Myr. | `false` |\n| `--cafe_zero_root`\
-  \ | Pass CAFE5's `-z/--zero_root` to all CAFE5 calls, retaining families with zero\
-  \ inferred copies at the root (sensitivity analysis). | `false` |\n| `--cafe_focus_clades`\
-  \ | Focus node(s) for alignment/gene-tree retrieval: CAFE node label(s) or `\\|`-separated\
-  \ tip-species sets whose MRCA defines a node (robust to CAFE renumbering). | `null`\
-  \ |\n| `--orthofinder_msa_dir` | OrthoFinder `MultipleSequenceAlignments/` dir;\
-  \ with `--orthofinder_genetree_dir` and `--cafe_focus_clades`, copies out alignments/trees\
-  \ of families significantly expanded at the focus node(s). | `null` |\n| `--orthofinder_genetree_dir`\
-  \ | OrthoFinder `Resolved_Gene_Trees/` directory. See `--orthofinder_msa_dir`. |\
-  \ `null` |\n\n> **Species-subset CAFE with a dated tree.** To run CAFE on a subset\
+  \ | Also fit the families the main model drops for having no genes on one side of\
+  \ the root, in a separate sensitivity run with CAFE5's `-z` (\u03BB fixed to the\
+  \ main estimate), published in `cafe/zero_root/` and never merged into the main\
+  \ results. Before v2.7.0 this added `-z` to every CAFE5 call, including the main\
+  \ model. | `false` |\n| `--cafe_focus_clades` | Focus node(s) for alignment/gene-tree\
+  \ retrieval: CAFE node label(s) or `\\|`-separated tip-species sets whose MRCA defines\
+  \ a node (robust to CAFE renumbering). | `null` |\n| `--orthofinder_msa_dir` | OrthoFinder\
+  \ `MultipleSequenceAlignments/` dir; with `--orthofinder_genetree_dir` and `--cafe_focus_clades`,\
+  \ copies out alignments/trees of families significantly expanded at the focus node(s).\
+  \ excon publishes these from its own OrthoFinder run only with `--save_orthofinder_full`.\
+  \ | `null` |\n| `--orthofinder_genetree_dir` | OrthoFinder `Resolved_Gene_Trees/`\
+  \ directory (published with `--save_orthofinder_full`). See `--orthofinder_msa_dir`.\
+  \ | `null` |\n\n> **Species-subset CAFE with a dated tree.** To run CAFE on a subset\
   \ of species while reusing the\n> HOG definitions of a larger OrthoFinder v2 analysis,\
   \ supply the full `N0.tsv`\n> together with a smaller time-calibrated tree and `--input_tree_is_dated`.\
   \ `cafe_prep.R` subsets the\n> `N0.tsv` columns to exactly the tree's species (keeping\
@@ -489,8 +613,8 @@
   \ \\\n>   --input_tree subset_dated.nwk --input_tree_is_dated \\\n>   --cafe_focus_clades\
   \ \"Species_A,Species_B|Species_A,Species_D\" \\\n>   --orthofinder_msa_dir MultipleSequenceAlignments/\
   \ \\\n>   --orthofinder_genetree_dir Resolved_Gene_Trees/ \\\n>   --outdir results_subset\n\
-  > ```\n> Add `--cafe_zero_root` for the parallel sensitivity run that keeps zero-at-root\
-  \ families (odorant/\n> gustatory receptors etc.). Set `--cafe_max_differential\
+  > ```\n> Add `--cafe_zero_root` for a separate sensitivity run of the families absent\
+  \ at the root\n> (odorant/gustatory receptors etc.), in `cafe/zero_root/`. Set `--cafe_max_differential\
   \ 20` to match Vizueta et al. 2025.\n\n> **When CAFE5 fails to converge.** Families\
   \ spanning a very wide range of copy numbers give\n> infinite likelihoods, and CAFE5\
   \ reports this as `Failed to initialize any reasonable values`\n> alongside a list\
@@ -505,29 +629,33 @@
   \ and memory request, so check that your scheduler permits the\n> escalated wall\
   \ time \u2014 a retry asking for more than the queue maximum is rejected at submission\n\
   > and fails instantly, which looks like a convergence failure but is not one.\n\n\
-  > **What happens to the filtered-out families.** Families above the differential\
-  \ threshold are\n> not discarded \u2014 `hog_gene_counts_large.tsv` is analysed\
-  \ separately in `cafe/large_families/`.\n> Each family is run **independently**,\
-  \ fitting its own \u03BB, rather than as one shared batch: a\n> single shared \u03BB\
-  \ cannot explain both a modest and an extreme size differential at once, so\n> lumping\
-  \ every high-differential family together into one CAFE5 call tends to be unfittable\n\
-  > regardless of \u03BB. Running them one at a time removes that conflict, since\
-  \ a single family\n> imposes none. The converged per-family runs are stitched back\
-  \ into one CAFE5-shaped directory\n> (`cafe/large_families/Out_cafe_large/`) so\
-  \ `cafe_plot_large/` and `cafe_go_large/` read it exactly\n> like an ordinary CAFE5\
-  \ result; `large_family_lambda_summary.tsv` records each family's own fitted\n>\
-  \ \u03BB and -lnL, since there is no longer one shared value to report. `CAFE_SIG_FAMILIES`\
-  \ also runs on\n> this merged result, and its output is concatenated with the main\
+  > **What happens to the filtered-out families.** Families with `--cafe_max_copies`\
+  \ (default 100)\n> or more copies in a species, or above the differential threshold,\
+  \ are not discarded:\n> `hog_gene_counts_large.tsv` is analysed separately in `cafe/large_families/`.\
+  \ By default\n> (`--cafe_large_mode fixed`), each is fitted with **\u03BB fixed**\
+  \ to the value estimated on the main\n> run's families (CAFE_PREP's error-model\
+  \ fit), as the CAFE5 tutorial recommends for families too\n> large to estimate it\
+  \ from. With \u03BB fixed, each family's likelihood, reconstruction and p-value\n\
+  > don't depend on the others, so the families run one at a time. That gives the\
+  \ same results as\n> one CAFE5 call, and a family CAFE5 can't fit doesn't stop the\
+  \ rest. With\n> `--cafe_large_mode per_family` (the behaviour before v2.7.0), each\
+  \ family instead estimates its\n> own \u03BB. That fits more of them, but their\
+  \ results are then not on the main model's rate scale\n> (a \u03BB estimated jointly\
+  \ over all large families did not converge). The per-family runs are\n> stitched\
+  \ back into one CAFE5-shaped directory (`cafe/large_families/Out_cafe_large/`),\
+  \ so\n> `cafe_plot_large/` and `cafe_go_large/` read it like an ordinary CAFE5 result.\n\
+  > `large_family_lambda_summary.tsv` records each family's \u03BB and -lnL. `CAFE_SIG_FAMILIES`\
+  \ also\n> runs on this merged result, and its output is concatenated with the main\
   \ model's into\n> `cafe/significant_families/combined_changes_per_node.tsv` /\n\
-  > `combined_significant_changes_per_node.tsv`, tagged by a `source` column (`main_model`\
-  \ vs\n> `large_family_own_lambda`) \u2014 one report spanning every orthogroup CAFE5\
-  \ could fit at all. A\n> family that still fails to converge even on its own is\
-  \ dropped from the merge with a warning,\n> rather than failing the run.\n\n> **Skipping\
-  \ OrthoFinder:** OrthoFinder is the slowest step in the pipeline. If you have already\
-  \ run it\n> (the results are in `results/orthofinder_cafe/ortho_cafe/`), you can\
-  \ reuse the outputs.\n> The orthogroups file to pass depends on which version of\
-  \ OrthoFinder was used:\n>\n> **OrthoFinder v2 (`--orthofinder_v2`)** \u2014 use\
-  \ `N0.tsv` (Hierarchical Orthogroups):\n> ```\n> --input_tree results/orthofinder_cafe/ortho_cafe/Species_Tree/SpeciesTree_rooted_node_labels.txt\
+  > `combined_significant_changes_per_node.tsv`, tagged by a `source` column (`main_model`,\
+  \ and\n> `large_family_fixed_lambda` or `large_family_own_lambda`). A family that\
+  \ has no finite\n> likelihood is dropped from the merge with a warning, rather than\
+  \ failing the run;\n> `cafe/cafe_family_status.tsv` lists it.\n\n> **Skipping OrthoFinder:**\
+  \ OrthoFinder is the slowest step in the pipeline. If you have already run it\n\
+  > (the results are in `results/orthofinder_cafe/ortho_cafe/`), you can reuse the\
+  \ outputs.\n> The orthogroups file to pass depends on which version of OrthoFinder\
+  \ was used:\n>\n> **OrthoFinder v2 (`--orthofinder_v2`)** \u2014 use `N0.tsv` (Hierarchical\
+  \ Orthogroups):\n> ```\n> --input_tree results/orthofinder_cafe/ortho_cafe/Species_Tree/SpeciesTree_rooted_node_labels.txt\
   \ \\\n> --input_orthogroups results/orthofinder_cafe/ortho_cafe/Phylogenetic_Hierarchical_Orthogroups/N0.tsv\n\
   > ```\n>\n> **OrthoFinder v3 (default)** \u2014 use `Orthogroups.tsv` (flat orthogroups):\n\
   > ```\n> --input_tree results/orthofinder_cafe/ortho_cafe/Species_Tree/SpeciesTree_rooted_node_labels.txt\
@@ -536,14 +664,16 @@
   \ If either is omitted, OrthoFinder runs normally.\n\n> **Note on CAFE model selection:**\
   \ The pipeline runs CAFE5 with k=1 through k=`cafe_max_k` (default 6) \n> rate categories\
   \ in parallel, then selects the best k by AIC. It then re-runs the best k with the\
-  \ \n> Poisson birth-death option (`-p`) and picks the final model by likelihood.\
-  \ Model selection results \n> (AIC table across k values) are in `results/cafe/model_comparison/`.\
-  \ If scores cannot be parsed \n> (e.g. on very small datasets), the pipeline defaults\
-  \ to the uniform model.\n\n### GO annotation (optional)\n\nGO enrichment requires\
-  \ gene-to-GO mappings. Choose one of the two approaches below \u2014 they are mutually\
-  \ exclusive, and `--run_eggnog` takes priority if both are set.\n\n#### Option A\
-  \ \u2014 Run EggNOG-mapper\n\n| Parameter | Description | Default |\n|-----------|-------------|---------|\n\
-  | `--run_eggnog` | Run EggNOG-mapper to assign GO terms | `false` |\n| `--eggnog_data_dir`\
+  \ \n> Poisson root distribution (`-p`) and picks the final model by AIC. Model selection\
+  \ results \n> (AIC table across k values) are in `results/cafe/model_comparison/`.\
+  \ If the best k is the largest\n> tested, the run log and `model_selection.tsv`\
+  \ warn that a larger `--cafe_max_k` may fit better. If scores cannot be parsed \n\
+  > (e.g. on very small datasets), the pipeline defaults to the uniform model.\n\n\
+  ### GO annotation (optional)\n\nGO enrichment requires gene-to-GO mappings. Choose\
+  \ one of the two approaches below \u2014 they are mutually exclusive, and `--run_eggnog`\
+  \ takes priority if both are set.\n\n#### Option A \u2014 Run EggNOG-mapper\n\n\
+  | Parameter | Description | Default |\n|-----------|-------------|---------|\n|\
+  \ `--run_eggnog` | Run EggNOG-mapper to assign GO terms | `false` |\n| `--eggnog_data_dir`\
   \ | Path to pre-downloaded EggNOG database directory | `null` (downloads ~45 GB\
   \ automatically) |\n| `--eggnog_target_taxa` | Restrict annotations to orthologs\
   \ from this taxon and its descendants (NCBI taxon ID) | `null` |\n| `--eggnog_tax_scope`\
@@ -565,46 +695,62 @@
   \ tab-separated file with one gene\u2013GO pair per line:\n\n```\ngeneA    GO:0006412\n\
   geneA    GO:0008150\ngeneB    GO:0003674\n```\n\nThis lets you skip EggNOG entirely\
   \ if you already have GO annotations (e.g. from a previous run, a public database,\
-  \ or another annotation tool).\n\n### GO enrichment analysis (optional, requires\
-  \ GO annotation)\n\n| Parameter | Description | Default |\n|-----------|-------------|---------|\n\
+  \ or another annotation tool).\n\n### KEGG pathway enrichment (optional, requires\
+  \ `--run_eggnog`)\n\n`--cafe_kegg` tests the gene families CAFE5 found significantly\
+  \ expanded or contracted on each\nspecies and internal node for enrichment in KEGG\
+  \ pathways. Each family's pathways are its\ngenes' eggNOG `KEGG_Pathway` annotations.\
+  \ The background is the families CAFE5 modelled (for a\nspecies, those that contain\
+  \ it), as for CAFE GO, and only families with at least one pathway\ncount. The test\
+  \ is a one-sided hypergeometric test with Benjamini-Hochberg correction over\nevery\
+  \ pathway in the background. Results are in `results/cafe_kegg/`.\n\n| Parameter\
+  \ | Description | Default |\n|-----------|-------------|---------|\n| `--cafe_kegg`\
+  \ | Run KEGG pathway enrichment of the CAFE results | `false` |\n| `--cafe_kegg_padj`\
+  \ | BH-adjusted p-value cutoff for `kegg_enrichment_significant.tsv` | `0.05` |\n\
+  | `--cafe_kegg_pathway_names` | TSV of pathway ids and names (`map00010<TAB>Glycolysis\
+  \ / Gluconeogenesis`, as `https://rest.kegg.jp/list/pathway` returns). Without it,\
+  \ the names are downloaded from KEGG at run time; offline, the name column is left\
+  \ empty | `null` |\n\n### GO enrichment analysis (optional, requires GO annotation)\n\
+  \n| Parameter | Description | Default |\n|-----------|-------------|---------|\n\
   | `--chromo_go` | Run GO enrichment analysis by chromosome | `null` |\n| `--chromo_go_max_chroms`\
   \ | Max chromosomes/scaffolds shown per chromosome-GO summary plot, ranked by significant-term\
   \ count. Trims the plots only \u2014 full per-chromosome results are always in the\
-  \ CSV outputs. | `15` |\n| `--go_cutoff` | P-value cutoff for GO enrichment | `0.05`\
-  \ |\n| `--go_type` | GO test type (e.g. `none`) | `none` |\n| `--go_max_plot` |\
-  \ Maximum number of GO terms to plot | `10` |\n| `--go_algo` | topGO algorithm and\
-  \ statistic (`classic_fisher`, `weight01_t`, `elim_ks`, `weight_ks`). Results are\
-  \ written to a subfolder named after all three GO settings (e.g. `cafe_go/weight01_t_cutoff0.05_typenone/`),\
-  \ so running with different values preserves all results. | `classic_fisher` |\n\
-  \n### Resource limits\n\n| Parameter | Description | Default |\n|-----------|-------------|---------|\n\
-  | `--max_memory` | Maximum memory per job | `128.GB` |\n| `--max_cpus` | Maximum\
-  \ CPUs per job | `16` |\n| `--max_time` | Maximum runtime per job | `240.h` |\n\n\
-  ## Profiles\n\n| Profile | Description |\n|---------|-------------|\n| `docker`\
-  \ | Run with Docker containers |\n| `singularity` | Run with Singularity containers\
-  \ |\n| `conda` | Run with Conda environments |\n| `test` | The quick end-to-end\
-  \ test that CI runs: the 10 *Chlamydia* genomes of `test_chlamydia`, fetched directly\
-  \ from NCBI's FTP site, with CAFE's k-sweep up to k = 3. Every step runs, CAFE5\
-  \ included, apart from the NCBI download step |\n| `test_proteins` | `test` with\
-  \ 5 of the 10 species given as NCBI proteomes (`--input_proteins`) and 5 as genomes,\
-  \ so one run covers both kinds of input. CI runs it too |\n| `test_bacteria` | Fastest\
-  \ smoke test: 4 small bacterial genomes. Exercises every step, but CAFE5 does not\
-  \ converge on it (see below) |\n| `test_chlamydia` | 10 *Chlamydia* genomes. Slower\
-  \ than `test_bacteria`, but closely related enough for CAFE5 to fit a model, so\
-  \ it exercises the CAFE stages end to end |\n| `test_small` | Test run with small\
-  \ insect genomes |\n\n\n## Profiles\n\nThis pipeline is designed to run in various\
-  \ modes that can be supplied as a comma separated list i.e. `-profile profile1,profile2`.\n\
-  \n### Container Profiles\n\nPlease select one of the following profiles when running\
-  \ the pipeline.\n\n* `docker` - This profile uses the container software Docker\
-  \ when running the pipeline. This container software requires root permissions so\
-  \ is used when running on cloud infrastructure or your local machine (depending\
-  \ on permissions). **Please Note:** You must have Docker installed to use this profile.\n\
-  * `singularity` - This profile uses the container software Singularity when running\
-  \ the pipeline. This container software does not require root permissions so is\
-  \ used when running on on-premise HPCs or you local machine (depending on permissions).\
-  \ **Please Note:** You must have Singularity installed to use this profile.\n* `apptainer`\
-  \ - This profile uses the container software Apptainer when running the pipeline.\
+  \ CSV outputs. | `15` |\n| `--go_cutoff` | P-value cutoff for GO enrichment (GO\
+  \ terms only; which CAFE families count as significant is set by `--cafe_family_pvalue`\
+  \ and `--cafe_branch_pvalue`) | `0.05` |\n| `--go_type` | GO test type (e.g. `none`)\
+  \ | `none` |\n| `--go_max_plot` | Maximum number of GO terms to plot | `10` |\n\
+  | `--go_algo` | topGO algorithm and statistic (`classic_fisher`, `weight01_t`, `elim_ks`,\
+  \ `weight_ks`). Results are written to a subfolder named after all three GO settings\
+  \ (e.g. `cafe_go/weight01_t_cutoff0.05_typenone/`), so running with different values\
+  \ preserves all results. | `classic_fisher` |\n\n### Resource limits\n\n| Parameter\
+  \ | Description | Default |\n|-----------|-------------|---------|\n| `--max_memory`\
+  \ | Maximum memory per job | `128.GB` |\n| `--max_cpus` | Maximum CPUs per job |\
+  \ `16` |\n| `--max_time` | Maximum runtime per job | `240.h` |\n\n## Profiles\n\n\
+  | Profile | Description |\n|---------|-------------|\n| `docker` | Run with Docker\
+  \ containers |\n| `singularity` | Run with Singularity containers |\n| `conda` |\
+  \ Run with Conda environments |\n| `test` | The quick end-to-end test that CI runs:\
+  \ the 10 *Chlamydia* genomes of `test_chlamydia`, fetched directly from NCBI's FTP\
+  \ site, with CAFE's k-sweep up to k = 3. Every step runs, CAFE5 included, apart\
+  \ from the NCBI download step |\n| `test_proteins` | `test` with 5 of the 10 species\
+  \ given as NCBI proteomes (`--input_proteins`) and 5 as genomes, so one run covers\
+  \ both kinds of input. CI runs it too |\n| `test_bacteria` | Fastest smoke test:\
+  \ 4 small bacterial genomes. Exercises every step, but CAFE5 does not converge on\
+  \ it (see below) |\n| `test_chlamydia` | 10 *Chlamydia* genomes. Slower than `test_bacteria`,\
+  \ but closely related enough for CAFE5 to fit a model, so it exercises the CAFE\
+  \ stages end to end |\n| `test_small` | Test run with small insect genomes |\n\n\
+  \n## Profiles\n\nThis pipeline is designed to run in various modes that can be supplied\
+  \ as a comma separated list i.e. `-profile profile1,profile2`.\n\n### Container\
+  \ Profiles\n\nPlease select one of the following profiles when running the pipeline.\n\
+  \n* `docker` - This profile uses the container software Docker when running the\
+  \ pipeline. This container software requires root permissions so is used when running\
+  \ on cloud infrastructure or your local machine (depending on permissions). **Please\
+  \ Note:** You must have Docker installed to use this profile.\n* `singularity` -\
+  \ This profile uses the container software Singularity when running the pipeline.\
   \ This container software does not require root permissions so is used when running\
   \ on on-premise HPCs or you local machine (depending on permissions). **Please Note:**\
+  \ You must have Singularity installed to use this profile.\n* `apptainer` - This\
+  \ profile uses the container software Apptainer when running the pipeline. This\
+  \ container software does not require root permissions so is used when running on\
+  \ on-premise HPCs or you local machine (depending on permissions). **Please Note:**\
   \ You must have Apptainer installed to use this profile.\n\n**No internet on your\
   \ compute nodes?** See [docs/offline.md](https://github.com/Eco-Flow/excon/blob/main/docs/offline.md).\
   \ `utils/pull_singularity_images.sh` downloads every container image the pipeline\
@@ -658,61 +804,75 @@
   ```\nresults/\n\u251C\u2500\u2500 cafe/\n\u2502   \u251C\u2500\u2500 base/     \
   \                   # CAFE_PREP outputs\n\u2502   \u2502   \u251C\u2500\u2500 hog_gene_counts.tsv\
   \      # Filtered gene count input to CAFE\n\u2502   \u2502   \u251C\u2500\u2500\
-  \ hog_filtering_report.tsv # Filtering report (only present if retry triggered)\n\
-  \u2502   \u2502   \u2514\u2500\u2500 SpeciesTree_rooted_ultra.txt  # Ultrametric\
-  \ tree used by CAFE5\n\u2502   \u251C\u2500\u2500 best/                        #\
-  \ Full CAFE5 results for the winning model (uniform or Poisson)\n\u2502   \u251C\
-  \u2500\u2500 large_families/              # High-differential families, each run\
-  \ independently under its own lambda\n\u2502   \u2514\u2500\u2500 model_comparison/\n\
-  \u2502       \u251C\u2500\u2500 cafe_model_comparison.tsv # Uniform vs Poisson comparison\
-  \ at best k\n\u2502       \u2514\u2500\u2500 best_model.txt            # \"uniform\"\
-  \ or \"poisson\"\n\u251C\u2500\u2500 cafe_plot/\n\u2502   \u2514\u2500\u2500 cafe_plotter/\
-  \                # Expansion/contraction plots for best model\n\u251C\u2500\u2500\
-  \ cafe_go/\n\u2502   \u2514\u2500\u2500 <algo>_cutoff<val>_type<val>/  # One subfolder\
-  \ per GO parameter combination\n\u2502       \u251C\u2500\u2500 CAFE_summary.txt\
-  \           # Summary of expansions/contractions per branch\n\u2502       \u251C\
-  \u2500\u2500 *_TopGo_results_ALL.tab    # TopGO results per target\n\u2502     \
-  \  \u251C\u2500\u2500 TopGO_barplot_*.pdf        # Bar chart per target (ggplot2,\
-  \ full GO names)\n\u2502       \u251C\u2500\u2500 TopGO_dotplot_*.pdf        # Dot\
-  \ plot per target (fold enrichment x significance)\n\u2502       \u251C\u2500\u2500\
-  \ TopGO_Pval_barplot_*.pdf   # Legacy barplots (base R)\n\u2502       \u251C\u2500\
-  \u2500 Go_summary_pos.pdf         # Summary plot across all expansions\n\u2502 \
-  \      \u251C\u2500\u2500 Go_summary_neg.pdf         # Summary plot across all contractions\n\
-  \u2502       \u251C\u2500\u2500 Go_summary_pos_noNode.pdf  # As above, terminal\
-  \ branches only\n\u2502       \u2514\u2500\u2500 Go_summary_neg_noNode.pdf\n\u251C\
-  \u2500\u2500 chromo_go/                         # [optional] GO enrichment by chromosome\n\
-  \u2502   \u2514\u2500\u2500 <algo>_cutoff<val>_type<val>/  # One subfolder per GO\
-  \ parameter combination\n\u2502       \u251C\u2500\u2500 *.pdf                 \
-  \     # Per-chromosome GO plots\n\u2502       \u2514\u2500\u2500 summary/      \
-  \             # Summarized results across chromosomes\n\u251C\u2500\u2500 eggnogmapper/\n\
-  \u2502   \u251C\u2500\u2500 *.emapper.annotations        # Raw EggNOG-mapper annotation\
-  \ files (one per species)\n\u2502   \u251C\u2500\u2500 OG_annotation_summary.tsv\
-  \    # Per-orthogroup functional summary (description, COG, KEGG, PFAM)\n\u2502\
-  \   \u2514\u2500\u2500 go_files/                    # Per-species GO annotation\
-  \ files\n\u251C\u2500\u2500 gffread/\n\u2502   \u2514\u2500\u2500 *.fasta      \
-  \                # Protein sequences per species\n\u251C\u2500\u2500 ncbigenomedownload/\n\
-  \u2502   \u251C\u2500\u2500 *.fna.gz                     # Downloaded genome assemblies\n\
-  \u2502   \u2514\u2500\u2500 *.gff.gz                     # Downloaded annotations\n\
-  \u251C\u2500\u2500 orthofinder_cafe/\n\u2502   \u2514\u2500\u2500 ortho_cafe/  \
-  \                # OrthoFinder results including species tree\n\u251C\u2500\u2500\
-  \ busco/                           # [optional, --stats] BUSCO completeness results\n\
-  \u251C\u2500\u2500 agat/                            # [optional, --stats] AGAT annotation\
-  \ statistics\n\u251C\u2500\u2500 quast/                           # [optional, --stats]\
-  \ Assembly contiguity statistics\n\u2514\u2500\u2500 pipeline_info/\n    \u251C\u2500\
-  \u2500 execution_report_*.html      # Nextflow execution report\n    \u251C\u2500\
-  \u2500 execution_timeline_*.html    # Per-process timeline\n    \u251C\u2500\u2500\
-  \ execution_trace_*.txt        # Per-task resource usage\n    \u251C\u2500\u2500\
-  \ pipeline_dag_*.html          # Pipeline DAG diagram\n    \u2514\u2500\u2500 software_versions.yml\
-  \        # Versions of all tools used\n```\n\n\n\n## Citation\n\nThis pipeline is\
-  \ published on Workflowhub using the nf-core template. If you use this pipeline\
-  \ in you work, the following citations are essential:\n\nexcon:\nWyatt, C. (2026).\
-  \ Gene EXpansion and CONtraction analysis pipeline. WorkflowHub. https://doi.org/10.48546/WORKFLOWHUB.WORKFLOW.2141.8\n\
-  \nnf-core:\nPhilip Ewels, Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes\
-  \ Alneberg, Andreas Wilm, Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.\n\
-  Nat Biotechnol. 2020 Feb 13. doi: 10.1038/s41587-020-0439-x.\n\nIf you used any\
-  \ of these tools within the pipeline, you must also cite:\n\nCAFE:\nF\xE1bio K Mendes,\
-  \ Dan Vanderpool, Ben Fulton, Matthew W Hahn, CAFE 5 models variation in evolutionary\
-  \ rates among gene families, \nBioinformatics, 2020; btaa1022, https://doi.org/10.1093/bioinformatics/btaa1022\n\
+  \ hog_filtering_report.tsv # Why each family was kept for the main run or left out\n\
+  \u2502   \u2502   \u2514\u2500\u2500 cafe_input_tree.txt      # Ultrametric tree\
+  \ used by CAFE5\n\u2502   \u251C\u2500\u2500 best/                        # Full\
+  \ CAFE5 results for the winning model (uniform or Poisson)\n\u2502   \u251C\u2500\
+  \u2500 cafe_family_status.tsv       # What became of every gene family (see Output\
+  \ Guide)\n\u2502   \u251C\u2500\u2500 large_families/              # Families too\
+  \ large for the main model, each fitted with \u03BB fixed to the main estimate (--cafe_large_mode)\n\
+  \u2502   \u251C\u2500\u2500 te_filter/                   # [optional, --cafe_te_filter]\
+  \ TE families removed before CAFE5, and why\n\u2502   \u251C\u2500\u2500 zero_root/\
+  \                   # [optional, --cafe_zero_root] Separate -z run of the families\
+  \ dropped at the root\n\u2502   \u2514\u2500\u2500 model_comparison/\n\u2502   \
+  \    \u251C\u2500\u2500 cafe_model_comparison.tsv # Uniform vs Poisson comparison\
+  \ at best k\n\u2502       \u251C\u2500\u2500 cafe_model_parameters.tsv # k, \u03BB\
+  , \u03B1, \u03B5, root distribution, -lnL of every model compared\n\u2502      \
+  \ \u2514\u2500\u2500 best_model.txt            # \"uniform\" or \"poisson\"\n\u251C\
+  \u2500\u2500 cafe_plot/\n\u2502   \u2514\u2500\u2500 cafe_plotter/             \
+  \   # Expansion/contraction plots for best model\n\u251C\u2500\u2500 cafe_kegg/\
+  \                       # [optional, --cafe_kegg] KEGG pathway enrichment per node\
+  \ and direction\n\u251C\u2500\u2500 cafe_go/\n\u2502   \u2514\u2500\u2500 <algo>_cutoff<val>_type<val>/\
+  \  # One subfolder per GO parameter combination\n\u2502       \u251C\u2500\u2500\
+  \ CAFE_summary.txt           # Summary of expansions/contractions per branch\n\u2502\
+  \       \u251C\u2500\u2500 *_TopGo_results_ALL.tab    # TopGO results per target\n\
+  \u2502       \u251C\u2500\u2500 TopGO_barplot_*.pdf        # Bar chart per target\
+  \ (ggplot2, full GO names)\n\u2502       \u251C\u2500\u2500 TopGO_dotplot_*.pdf\
+  \        # Dot plot per target (fold enrichment x significance)\n\u2502       \u251C\
+  \u2500\u2500 TopGO_Pval_barplot_*.pdf   # Legacy barplots (base R)\n\u2502     \
+  \  \u251C\u2500\u2500 Go_summary_pos.pdf         # Summary plot across all expansions\n\
+  \u2502       \u251C\u2500\u2500 Go_summary_neg.pdf         # Summary plot across\
+  \ all contractions\n\u2502       \u251C\u2500\u2500 Go_summary_pos_noNode.pdf  #\
+  \ As above, terminal branches only\n\u2502       \u2514\u2500\u2500 Go_summary_neg_noNode.pdf\n\
+  \u251C\u2500\u2500 chromo_go/                         # [optional] GO enrichment\
+  \ by chromosome\n\u2502   \u2514\u2500\u2500 <algo>_cutoff<val>_type<val>/  # One\
+  \ subfolder per GO parameter combination\n\u2502       \u251C\u2500\u2500 *.pdf\
+  \                      # Per-chromosome GO plots\n\u2502       \u2514\u2500\u2500\
+  \ summary/                   # Summarized results across chromosomes\n\u251C\u2500\
+  \u2500 eggnogmapper/\n\u2502   \u251C\u2500\u2500 *.emapper.annotations        #\
+  \ Raw EggNOG-mapper annotation files (one per species)\n\u2502   \u251C\u2500\u2500\
+  \ OG_annotation_summary.tsv    # Per-orthogroup functional summary (description,\
+  \ COG, KEGG, PFAM)\n\u2502   \u2514\u2500\u2500 go_files/                    # Per-species\
+  \ GO annotation files\n\u251C\u2500\u2500 gffread/                         # [optional,\
+  \ --save_intermediates] Protein sequences per species, before cleaning\n\u251C\u2500\
+  \u2500 ncbigenomedownload/              # [optional, --save_intermediates] Downloaded\
+  \ genome assemblies and annotations\n\u251C\u2500\u2500 proteomes/             \
+  \          # The proteome of each species, as used throughout\n\u251C\u2500\u2500\
+  \ orthofinder_cafe/\n\u2502   \u251C\u2500\u2500 ortho_cafe/                  #\
+  \ OrthoFinder's orthogroup tables, summary statistics and species trees (everything\
+  \ with --save_orthofinder_full)\n\u2502   \u2514\u2500\u2500 ortho_cafe_assign/\
+  \           # [optional, --orthofinder_core] Results for all species, after assigning\
+  \ the non-core ones\n\u251C\u2500\u2500 orthofinder_blast/               # [optional,\
+  \ --save_orthofinder_full] The sequence search, for --orthofinder_blast_results\n\
+  \u251C\u2500\u2500 busco/                           # [optional, --stats] BUSCO\
+  \ completeness results\n\u251C\u2500\u2500 agat/                            # [optional,\
+  \ --stats] AGAT annotation statistics\n\u251C\u2500\u2500 quast/               \
+  \            # [optional, --stats] Assembly contiguity statistics\n\u2514\u2500\u2500\
+  \ pipeline_info/\n    \u251C\u2500\u2500 execution_report_*.html      # Nextflow\
+  \ execution report\n    \u251C\u2500\u2500 execution_timeline_*.html    # Per-process\
+  \ timeline\n    \u251C\u2500\u2500 execution_trace_*.txt        # Per-task resource\
+  \ usage\n    \u251C\u2500\u2500 pipeline_dag_*.html          # Pipeline DAG diagram\n\
+  \    \u2514\u2500\u2500 software_versions.yml        # Versions of all tools used\n\
+  ```\n\n\n\n## Citation\n\nThis pipeline is published on Workflowhub using the nf-core\
+  \ template. If you use this pipeline in you work, the following citations are essential:\n\
+  \nexcon:\nWyatt, C. (2026). Gene EXpansion and CONtraction analysis pipeline. WorkflowHub.\
+  \ https://doi.org/10.48546/WORKFLOWHUB.WORKFLOW.2141.8\n\nnf-core:\nPhilip Ewels,\
+  \ Alexander Peltzer, Sven Fillinger, Harshil Patel, Johannes Alneberg, Andreas Wilm,\
+  \ Maxime Ulysse Garcia, Paolo Di Tommaso & Sven Nahnsen.\nNat Biotechnol. 2020 Feb\
+  \ 13. doi: 10.1038/s41587-020-0439-x.\n\nIf you used any of these tools within the\
+  \ pipeline, you must also cite:\n\nCAFE:\nF\xE1bio K Mendes, Dan Vanderpool, Ben\
+  \ Fulton, Matthew W Hahn, CAFE 5 models variation in evolutionary rates among gene\
+  \ families, \nBioinformatics, 2020; btaa1022, https://doi.org/10.1093/bioinformatics/btaa1022\n\
   \nOrthofinder:\nEmms, D.M. and Kelly, S. (2019) OrthoFinder: phylogenetic orthology\
   \ inference for comparative genomics. \nGenome Biology 20:238\n\nAGAT:\nDainat J.\
   \ 2022. Another Gtf/Gff Analysis Toolkit (AGAT): Resolve interoperability issues\
